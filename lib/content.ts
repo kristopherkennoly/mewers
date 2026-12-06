@@ -85,7 +85,7 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
     unlockedHref: '/area/blends',
     unavailable: true,
     unavailableNote:
-      'Checkout ainda indisponível: falta anexar o PDF do Pack Blends na Ticto (Tictools > DRM). Não divulgue este desbloqueio até anexar o arquivo e testar o checkout.',
+      'Checkout ainda indisponível no momento — estamos finalizando a entrega deste produto. Assim que liberar, o botão aparece aqui.',
     tictoOffer: 'O099B8DDD',
     tictoProduct: 'P8311883A',
   },

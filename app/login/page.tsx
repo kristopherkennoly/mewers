@@ -26,16 +26,19 @@ function LoginForm() {
   }
   return (
     <main className="container">
-      <h1>Entrar na área</h1>
-      <p className="muted">Use o e-mail e a senha criados no cadastro. O acesso é liberado após a confirmação da compra.</p>
+      <div className="hero" style={{ textAlign: 'center' }}>
+        <div className="moon">🌙</div>
+        <h1 style={{ fontSize: 28 }}>Entrar na área</h1>
+        <p>Use o e-mail e a senha criados no cadastro. O acesso é liberado após a confirmação da compra.</p>
+      </div>
       <form onSubmit={submit} className="card">
         <label>E-mail</label>
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" />
         <label>Senha</label>
-        <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button className="btn" type="submit">Entrar</button>
-        <p>{msg}</p>
-        <p className="small">Ainda não tem acesso? <Link href="/cadastro">Criar acesso com código</Link> · <Link href="/">Voltar</Link></p>
+        <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Sua senha" />
+        <button className="btn" type="submit">Entrar →</button>
+        {msg && <p className="small" style={{ marginTop: 12 }}>{msg}</p>}
+        <p className="small" style={{ textAlign: 'center', marginTop: 14 }}>Ainda não tem acesso? <Link href="/cadastro">Criar acesso com código</Link> · <Link href="/">Voltar</Link></p>
       </form>
     </main>
   );

@@ -46,46 +46,72 @@ export default function AreaPage() {
     <>
       <Nav />
       <main className="container">
-        <span className="badge">Bem-vindo(a) de volta</span>
-        <h1>Seu ritual, hoje à noite</h1>
-        <p className="muted">{email}</p>
+        <p className="eyebrow">Mewers · Ritual Desliga</p>
+        <h1>Boa noite, <br />vamos desligar? 🌙</h1>
+        <p className="muted small">{email}</p>
+
         <div className="card">
-          <p><strong>{doneNights} de {total} noites concluídas — {pct}%</strong></p>
+          <div className="progress-head">
+            <strong>{doneNights} de {total} noites concluídas</strong>
+            <span>{pct}%</span>
+          </div>
           <div className="progress"><div style={{ width: `${pct}%` }} /></div>
           {next ? (
             <>
-              <p>Próxima noite: <strong>{next.title}</strong> — {next.subtitle}</p>
-              <Link className="btn" href={`/area/noite/${next.id}`}>Começar a {next.title}</Link>
+              <p className="muted small">Próxima noite</p>
+              <h3 style={{ fontSize: 19 }}>{next.title}</h3>
+              <p className="muted">{next.subtitle} · {next.durationMin} min</p>
+              <Link className="btn" href={`/area/noite/${next.id}`}>Começar agora →</Link>
             </>
           ) : (
             <>
-              <p><strong>Você completou as 7 noites.</strong> Agora é consolidar o ritual — veja o próximo passo abaixo.</p>
-              <Link className="btn" href="/area/rotina-21">Continuar na Rotina 21 Dias</Link>
+              <h3 style={{ fontSize: 19 }}>Você completou as 7 noites. ✨</h3>
+              <p className="muted">Agora é consolidar o ritual — veja o próximo passo abaixo.</p>
+              <Link className="btn" href="/area/rotina-21">Continuar na Rotina 21 Dias →</Link>
             </>
           )}
         </div>
 
-        <h2>Feed do app</h2>
-        <p className="muted">Promoções relâmpago, avisos da equipe e a comunidade — tudo aqui dentro.</p>
+        <div className="section-head">
+          <h2>Feed do app</h2>
+          <Link href="/area/feed">Ver tudo →</Link>
+        </div>
+        <p className="muted small">Promoções relâmpago, avisos da equipe e a comunidade — tudo aqui dentro.</p>
         <FeedList limit={2} />
-        <p><Link className="btn-ghost" href="/area/feed">Ver todo o feed</Link></p>
+        <Link className="btn-ghost" href="/area/feed">Ver todo o feed</Link>
 
-        <h2>Desbloqueie — ecossistema Ritual Desliga</h2>
-        <p className="muted">Seu acesso inclui o Ritual Desliga (7 noites). Os produtos abaixo ficam com cadeado até você desbloquear: toque e vá direto ao checkout — comprou, libera na hora, na mesma área.</p>
-        <UnlockGrid unlocked={unlocked} />
-
-        <h2>Seu programa</h2>
-        {ALL_MODULES.map((m) => (
-          <div className="card" key={m.id}>
-            <h3>{done.includes(m.id) ? '✓ ' : ''}{m.title}</h3>
-            <p className="muted">{m.subtitle} · {m.durationMin} min</p>
-            <Link className="btn-ghost" href={`/area/noite/${m.id}`}>Abrir</Link>
+        <div id="desbloqueie" style={{ scrollMarginTop: 80 }}>
+          <div className="section-head">
+            <h2>🔓 Desbloqueie</h2>
+            <span className="badge gold">Ecossistema</span>
           </div>
-        ))}
+          <p className="muted small">Seu acesso inclui o Ritual Desliga (7 noites). Os produtos abaixo ficam com cadeado até você desbloquear: toque e vá direto ao checkout — comprou, libera na hora, na mesma área.</p>
+          <UnlockGrid unlocked={unlocked} />
+        </div>
+
+        <div className="section-head">
+          <h2>Seu programa</h2>
+          <span className="badge">7 noites</span>
+        </div>
+        {ALL_MODULES.map((m) => {
+          const isDone = done.includes(m.id);
+          return (
+            <Link className={`modrow${isDone ? ' done' : ''}`} href={`/area/noite/${m.id}`} key={m.id}>
+              <span className="num">{m.id === 0 ? '✦' : '🌙'}</span>
+              <span className="body">
+                <strong>{m.title}</strong>
+                <span>{m.subtitle} · {m.durationMin} min</span>
+              </span>
+              {isDone ? <span className="checkdot">✓</span> : <span className="opendot">›</span>}
+            </Link>
+          );
+        })}
+
         <div className="card">
-          <h2>Bônus dentro da área</h2>
-          <p>Guia do Quarto — incluído no seu acesso. O Pack 7 Chás da Noite é um produto à parte: veja acima, em “Desbloqueie”.</p>
-          <Link className="btn-ghost" href="/area/bonus">Ver bônus</Link>
+          <p className="eyebrow">Bônus dentro da área</p>
+          <h3 style={{ fontSize: 18, marginTop: 4 }}>Guia do Quarto</h3>
+          <p className="muted small">Incluído no seu acesso. O Pack 7 Chás da Noite é um produto à parte: veja acima, em “Desbloqueie”.</p>
+          <Link className="btn-ghost" href="/area/bonus">Ver bônus →</Link>
         </div>
       </main>
     </>

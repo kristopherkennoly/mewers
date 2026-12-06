@@ -8,8 +8,8 @@ export default function FeedPage() {
     <>
       <Nav />
       <main className="container">
-        <Link href="/area">← Voltar ao programa</Link>
-        <span className="badge">Feed do app · promoções, avisos e comunidade</span>
+        <Link className="backlink" href="/area">← Voltar ao programa</Link>
+        <p className="eyebrow">Feed do app</p>
         <h1>Feed</h1>
         <p className="muted">
           É aqui que aparecem as promoções relâmpago, os avisos da equipe e as
@@ -18,13 +18,13 @@ export default function FeedPage() {
         </p>
         <p className="small muted">
           Por enquanto, curtidas e comentários ficam salvos só neste aparelho.
-          A comunidade com posts salvos no servidor é o próximo passo (ver README).
         </p>
         <FeedList />
         <div className="card">
-          <h2>Quer ver os produtos com cadeado?</h2>
-          <p>Na página inicial da área, em “Desbloqueie”, estão o Pack 7 Chás (R$ 7), o Pack Blends (R$ 14) e a Rotina 21 Dias (R$ 97).</p>
-          <Link className="btn" href="/area">Ver produtos para desbloquear</Link>
+          <p className="eyebrow">Desbloqueie</p>
+          <h2 style={{ marginTop: 4 }}>Quer ver os produtos com cadeado?</h2>
+          <p className="muted small">Na página inicial da área, em “Desbloqueie”, estão o Pack 7 Chás (R$ 7), o Pack Blends (R$ 14) e a Rotina 21 Dias (R$ 97).</p>
+          <Link className="btn" href="/area#desbloqueie">Ver produtos para desbloquear →</Link>
         </div>
       </main>
     </>

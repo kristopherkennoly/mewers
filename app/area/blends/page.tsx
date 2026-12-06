@@ -7,10 +7,10 @@ import { PROGRAM } from '@/lib/content';
 
 /**
  * Pack Blends da Noite (R$ 14) — página de entrega.
- * O conteúdo completo (as 7 misturas) ainda não foi escrito nem anexado:
- * o checkout da Ticto está indisponível até o PDF ser anexado em
- * Tictools > DRM. Esta página existe para o desbloqueio não cair no vazio,
- * e diz isso com clareza — sem inventar receitas de óleos essenciais.
+ * O conteúdo completo (as 7 misturas) ainda não foi escrito nem liberado:
+ * o checkout da Ticto está indisponível no momento. Esta página existe
+ * para o desbloqueio não cair no vazio, e diz isso com clareza — sem
+ * inventar receitas de óleos essenciais.
  */
 export default function BlendsPage() {
   const [unlocked, setUnlocked] = useState<boolean | null>(null);
@@ -29,18 +29,20 @@ export default function BlendsPage() {
     <>
       <Nav />
       <main className="container">
-        <Link href="/area">← Voltar ao programa</Link>
-        <span className="badge">Produto desbloqueável · R$ 14</span>
-        <h1>Pack Blends da Noite</h1>
-        <p className="muted">7 misturas para a noite, para acompanhar o ritual de desligar antes de dormir.</p>
+        <Link className="backlink" href="/area">← Voltar ao programa</Link>
+        <div className="night-hero">
+          <span className="badge gold">Produto desbloqueável · R$ 14</span>
+          <h1 style={{ fontSize: 26, marginTop: 10 }}>Pack Blends da Noite</h1>
+          <p className="muted">7 misturas para a noite, para acompanhar o ritual de desligar antes de dormir.</p>
+        </div>
         {unlocked === null ? (
           <p>Carregando…</p>
         ) : unlocked ? (
           <div className="card">
-            <h2>✓ Desbloqueado</h2>
-            <p>
-              Seu acesso ao Pack Blends está liberado, mas o guia completo com
-              as 7 misturas ainda está em preparação — ele aparece aqui assim
+            <span className="pill ok">✓ Desbloqueado</span>
+            <h2 style={{ marginTop: 10 }}>Seu acesso está liberado</h2>
+            <p className="muted">
+              O guia completo com as 7 misturas ainda está em preparação — ele aparece aqui assim
               que o material for finalizado. Enquanto isso, use o ritual das
               7 noites e o Pack 7 Chás da Noite, que já estão na área.
             </p>
@@ -51,14 +53,15 @@ export default function BlendsPage() {
           </div>
         ) : (
           <div className="card">
-            <h2>🔒 Bloqueado</h2>
-            <p>Desbloqueie por R$ 14 para ver as 7 misturas dentro desta área.</p>
+            <span className="pill">🔒 Bloqueado</span>
+            <h2 style={{ marginTop: 10 }}>Desbloqueie por R$ 14</h2>
+            <p className="muted">Desbloqueie para ver as 7 misturas dentro desta área.</p>
             <p className="small muted">
               Atenção: o checkout deste produto está indisponível no momento —
-              falta anexar o PDF na Ticto. Não finalize a compra até o aviso
+              estamos finalizando a entrega. Não finalize a compra até o aviso
               sumir desta página.
             </p>
-            <button className="btn" disabled style={{ opacity: 0.45, cursor: 'not-allowed' }}>
+            <button className="btn" disabled>
               Desbloquear — R$ 14
             </button>
           </div>

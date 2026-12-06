@@ -29,20 +29,23 @@ export default function CadastroPage() {
   }
   return (
     <main className="container">
-      <h1>Criar acesso</h1>
-      <p className="muted">O acesso à área é liberado após a compra do Ritual Desliga (R$ 27). Se você já comprou, use o código de acesso recebido; sem código configurado, o cadastro fica pendente de liberação manual.</p>
+      <div className="hero" style={{ textAlign: 'center' }}>
+        <div className="moon">✦</div>
+        <h1 style={{ fontSize: 28 }}>Criar acesso</h1>
+        <p>O acesso à área é liberado após a compra do Ritual Desliga (R$ 27). Se você já comprou, use o código de acesso recebido.</p>
+      </div>
       <form onSubmit={submit} className="card">
         <label>Nome</label>
-        <input required value={name} onChange={(e) => setName(e.target.value)} />
+        <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" />
         <label>E-mail da compra</label>
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" />
         <label>Senha (mín. 6 caracteres)</label>
-        <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Crie uma senha" />
         <label>Código de acesso (se você recebeu um)</label>
         <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Opcional por enquanto" />
-        <button className="btn" type="submit">Criar meu acesso</button>
-        <p>{msg}</p>
-        <p className="small"><Link href="/login">Já tenho acesso — entrar</Link></p>
+        <button className="btn" type="submit">Criar meu acesso →</button>
+        {msg && <p className="small" style={{ marginTop: 12 }}>{msg}</p>}
+        <p className="small" style={{ textAlign: 'center', marginTop: 14 }}><Link href="/login">Já tenho acesso — entrar</Link></p>
       </form>
     </main>
   );
