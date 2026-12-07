@@ -1,58 +1,113 @@
 'use client';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ECOSYSTEM_PRODUCTS } from '@/lib/content';
+import Art from './Art';
+import { IconLock, IconCheck, IconChevron } from './Icons';
+import { ALL_PRODUCTS, type EcosystemProduct } from '@/lib/content';
+import { LINES, type Line } from '@/lib/programas';
 
 /**
- * Grade do ecossistema: produtos com cadeado dentro da área.
- * - Bloqueado: botão "Desbloquear" leva direto ao checkout da Ticto.
- * - Desbloqueado (id presente em `unlocked`): botão "Abrir" leva à rota interna.
- * - Indisponível (ex.: Pack Blends sem entrega liberada na Ticto): botão desativado + aviso.
- * `unlocked` vem de `user_products` no Supabase (ver /area/page.tsx).
+ * Vitrine (modelo HuskyApp): grade de capas, agrupada por linha.
+ * - Liberado: a capa abre o programa.
+ * - Bloqueado: cadeado e preço; o toque abre a folha de desbloqueio, com o
+ *   botão que vai direto ao checkout da Ticto.
+ * - Sem checkout ainda (`unavailable`): folha com aviso e botão desativado.
+ * Nova oferta = novo item em ECOSYSTEM_PRODUCTS; a grade cresce sozinha.
  */
-export default function UnlockGrid({ unlocked }: { unlocked: Set<string> }) {
+function Tile({ p, owned, onOpen }: { p: EcosystemProduct; owned: boolean; onOpen: (p: EcosystemProduct) => void }) {
+  if (owned) {
+    return (
+      <Link href={p.unlockedHref} className="tile">
+        <span className="tile-img">
+          <Art kind={p.art} />
+          <span className="tile-chip">{p.label}</span>
+          <span className="tile-owned"><IconCheck size={14} /> Seu</span>
+        </span>
+        <span className="tile-cap"><strong>{p.name}</strong><span className="tile-price owned"><IconCheck size={13} /> Abrir</span></span>
+      </Link>
+    );
+  }
   return (
-    <div className="lockgrid">
-      {ECOSYSTEM_PRODUCTS.map((p) => {
-        const isOpen = unlocked.has(p.id);
-        return (
-          <div className={`lockcard ${isOpen ? 'unlocked' : ''}`} key={p.id}>
-            <div className="lock">{isOpen ? '✓' : '🔒'}</div>
-            <h3>{p.name}</h3>
-            <p className="muted small">{p.short}</p>
-            <p>
-              {p.oldPrice && <span className="oldprice">{p.oldPrice}</span>}
-              <span className="price">{p.price}</span>{' '}
-              <span className="muted small">pagamento único</span>
-            </p>
-            <div className="cta">
-              {isOpen ? (
-                <>
-                  <span className="pill ok">✓ Desbloqueado</span>
-                  <p><Link className="btn" href={p.unlockedHref}>Abrir →</Link></p>
-                </>
-              ) : p.unavailable ? (
-                <>
-                  <span className="pill warn">Indisponível no momento</span>
-                  <p className="small muted">{p.unavailableNote}</p>
-                  <button className="btn" disabled>
-                    Desbloquear — {p.price}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span className="pill">🔒 Bloqueado</span>
-                  <p>
-                    <a className="btn" href={p.checkoutUrl} target="_blank" rel="noopener noreferrer">
-                      Desbloquear — {p.price} →
-                    </a>
-                  </p>
-                  <p className="small muted">Comprou, libera na hora dentro desta área.</p>
-                </>
-              )}
+    <button type="button" className="tile locked" onClick={() => onOpen(p)} aria-label={`${p.name}, bloqueado, ${p.price}`}>
+      <span className="tile-img">
+        <Art kind={p.art} />
+        <span className="tile-chip">{p.label}</span>
+        <span className="tile-lock"><IconLock size={26} /></span>
+      </span>
+      <span className="tile-cap">
+        <strong>{p.name}</strong>
+        <span className={`tile-price${p.unavailable ? ' soon' : ''}`}>{p.unavailable ? 'Em breve' : p.price}</span>
+      </span>
+    </button>
+  );
+}
+
+export default function UnlockGrid({ unlocked, grouped = false, only }: { unlocked: Set<string>; grouped?: boolean; only?: Line }) {
+  const [open, setOpen] = useState<EcosystemProduct | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [open]);
+
+  const list = only ? ALL_PRODUCTS.filter((p) => p.line === only) : ALL_PRODUCTS;
+
+  return (
+    <>
+      {grouped ? (
+        LINES.filter((l) => !only || l.id === only).map((l) => (
+          <section key={l.id} className="line-group">
+            <div className="row-head"><h2 className="h-sm">{l.name}</h2><span className="muted small">{l.note}</span></div>
+            <div className="tiles">
+              {list.filter((p) => p.line === l.id).map((p) => <Tile key={p.id} p={p} owned={unlocked.has(p.id)} onOpen={setOpen} />)}
             </div>
+          </section>
+        ))
+      ) : (
+        <div className="tiles">
+          {list.map((p) => <Tile key={p.id} p={p} owned={unlocked.has(p.id)} onOpen={setOpen} />)}
+        </div>
+      )}
+
+      {open && (
+        <div className="sheet-wrap" onClick={() => setOpen(null)}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label={open.name} onClick={(e) => e.stopPropagation()}>
+            <span className="sheet-grip" />
+            <div className="sheet-art">
+              <Art kind={open.art} />
+              <span className="tile-lock big"><IconLock size={30} /></span>
+            </div>
+            <span className="kicker">Desbloqueie dentro do app</span>
+            <h2 className="sheet-title">{open.name}</h2>
+            <p className="muted">{open.short}</p>
+            <ul className="ticks">
+              {open.bullets.map((b) => <li key={b}><IconCheck size={16} /> {b}</li>)}
+            </ul>
+            <div className="sheet-price">
+              {open.oldPrice && <s>{open.oldPrice}</s>}
+              <strong>{open.price}</strong>
+              <span>pagamento único</span>
+            </div>
+            {open.unavailable ? (
+              <>
+                <div className="notice">{open.unavailableNote}</div>
+                <button className="btn" disabled>Desbloquear por {open.price}</button>
+              </>
+            ) : (
+              <>
+                <a className="btn" href={open.checkoutUrl} target="_blank" rel="noopener noreferrer">
+                  Desbloquear por {open.price} <IconChevron size={18} />
+                </a>
+                <p className="fineprint">Comprou, libera na hora nesta mesma área.</p>
+              </>
+            )}
+            <button type="button" className="btn-text" onClick={() => setOpen(null)}>Agora não</button>
           </div>
-        );
-      })}
-    </div>
+        </div>
+      )}
+    </>
   );
 }

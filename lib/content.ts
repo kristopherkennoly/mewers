@@ -1,3 +1,5 @@
+import type { Line } from './programas';
+
 // Ritual Desliga — conteúdo do programa (7 noites)
 // Linguagem: programa / ritual guiado. Nunca apresentar como arquivo solto.
 // Sem promessa de cura de insônia ou de resultado em X dias.
@@ -25,17 +27,17 @@ export const PROGRAM = {
   supportWhatsapp: 'https://wa.me/5538998135905',
   checkoutUrl: 'https://payment.ticto.app/O7FEDD8C4',
   rotina21: {
-    name: 'Rotina 21 Dias — Sono + Energia + Foco',
+    name: 'Rotina 21 Dias',
     price: 'R$ 97',
     oldPrice: 'R$ 197',
     checkoutUrl: 'https://payment.ticto.app/OEEF04991',
     pitch:
-      'Você completou o ritual de 7 noites. A Rotina 21 Dias continua de onde o Ritual Desliga parou: 21 dias guiados para consolidar o horário de dormir, a energia da manhã e o foco do dia — com a mesma área de membros, sem começar do zero.',
+      'Você completou as 7 noites. A Rotina 21 Dias trava o que o Ritual começou: horário fixo de dormir e acordar, cafeína com hora, manhã com luz e um plano para os dias ruins.',
     bullets: [
-      '21 dias guiados, um passo por dia, 10 minutos por noite',
-      'Rotina da manhã para acordar com energia, sem depender de café',
-      'Plano para os dias em que a rotina sai do trilho',
-      'Acesso na mesma área de membros do Ritual Desliga',
+      '3 fases de 7 dias: Desligar, Regular e Consolidar',
+      'Cafeína com horário e manhã com luz natural, sem depender de café',
+      'Plano para fim de semana e para o dia fora do trilho',
+      'Na mesma área, com checklist e progresso',
     ],
   },
 };
@@ -63,43 +65,305 @@ export type EcosystemProduct = {
   unavailableNote?: string;
   tictoOffer: string; // código da oferta na Ticto — usado pelo webhook
   tictoProduct: string; // código do produto na Ticto
+  /** Capa desenhada em components/Art.tsx. */
+  art: ArtKind;
+  /** Etiqueta curta da capa (ex.: "7 receitas"). */
+  label: string;
+  /** O que vem dentro — aparece na folha de desbloqueio. Só fatos do produto. */
+  bullets: string[];
+  /** Linha da vitrine (rosto, corpo, sono). */
+  line: Line;
 };
+
+export type ArtKind = 'comunidade' | 'ritual' | 'cha' | 'blend' | 'rotina' | 'mandibula' | 'testo' | 'selfie' | 'desinchar' | 'corte' | 'treino' | 'prato';
+
+/**
+ * Imagens dos produtos, geradas no ChatGPT (ver docs/referencia-huskyapp.md):
+ * - COVERS (public/produtos): mockup do produto — capa em pé + celular, com o
+ *   título escrito, cada produto com sua cor. Vai na vitrine (4:5), na folha
+ *   de desbloqueio e no perfil: é o que faz cada extra parecer um produto.
+ * - SCENES (public/capas): foto de clima, marinho + acento vermelho, sem texto.
+ *   Vai nos espaços largos (banner, promoção, topo das páginas).
+ * Sem imagem aqui, cai no desenho de components/Art.tsx.
+ */
+export const COVERS: Partial<Record<ArtKind, string>> = {
+  comunidade: '/produtos/comunidade.webp',
+  ritual: '/produtos/ritual.webp',
+  cha: '/produtos/cha.webp',
+  blend: '/produtos/blend.webp',
+  rotina: '/produtos/rotina.webp',
+  mandibula: '/produtos/mandibula.webp',
+  testo: '/produtos/testo.webp',
+  selfie: '/produtos/selfie.webp',
+  desinchar: '/produtos/desinchar.webp',
+  corte: '/produtos/corte.webp',
+  treino: '/produtos/treino.webp',
+  prato: '/produtos/prato.webp',
+};
+export const SCENES: Partial<Record<ArtKind, string>> = {
+  ritual: '/capas/ritual.webp',
+  cha: '/capas/cha.webp',
+  blend: '/capas/blend.webp',
+  rotina: '/capas/rotina.webp',
+};
+
+/**
+ * Para lançar uma nova oferta de valor baixo: acrescente um item em
+ * ECOSYSTEM_PRODUCTS (com checkout e oferta da Ticto reais), inclua a oferta
+ * em TICTO_OFFER_MAP e escolha uma capa em `art`. A vitrine, a folha de
+ * desbloqueio e o perfil se montam sozinhos a partir desta lista.
+ */
 
 export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
   {
+    id: 'mandibula-21',
+    name: 'Faceskin — 4 Camadas',
+    short: 'O método das 4 camadas que escondem o seu maxilar — gordura, inchaço, postura e ângulo —, tiradas uma por vez em 21 dias.',
+    price: 'R$ 27',
+    checkoutUrl: 'https://checkout.ticto.app/O23381BD8',
+    unlockedHref: '/area/p/mandibula-21',
+    tictoOffer: 'O23381BD8',
+    tictoProduct: 'P420C3A23',
+    art: 'mandibula',
+    label: '4 camadas',
+    line: 'rosto',
+    bullets: [
+      'As 4 camadas, uma por bloco, em 21 dias',
+      'Língua e cabeça na posição certa, com alarme de hora em hora',
+      'Foto e medida de partida para ver no dia 21',
+      'Bônus: a rotina de pele que deixa a linha limpa',
+    ],
+  },
+  {
+    id: 'angulo-maxilar',
+    name: 'Jawline Shot',
+    short: '15 poses que marcam o maxilar em qualquer foto, o ajuste de câmera que vem antes de todas e 2 bônus.',
+    price: 'R$ 9,90',
+    checkoutUrl: 'https://checkout.ticto.app/OBC03051F',
+    unlockedHref: '/area/p/angulo-maxilar',
+    tictoOffer: 'OBC03051F',
+    tictoProduct: 'PC00D049F',
+    art: 'selfie',
+    label: '15 poses',
+    line: 'rosto',
+    bullets: [
+      'Ajuste de câmera: lente 2x, distância e luz de lado',
+      '15 poses: selfie, perfil, rua, noite, sem camisa',
+      'Bônus: a foto de perfil que funciona',
+      'Bônus: edição de 2 minutos sem filtro que muda o rosto',
+    ],
+  },
+  {
+    id: 'rosto-desinchado',
+    name: 'Rosto Desinchado — Sal, Água e Gelo',
+    short: 'O Método Sal, Água e Gelo: as 3 alavancas do rosto seco ao acordar, mais sono, álcool e drenagem, em 7 dias.',
+    price: 'R$ 14,90',
+    checkoutUrl: 'https://checkout.ticto.app/OB0EAA80C',
+    unlockedHref: '/area/p/rosto-desinchado',
+    tictoOffer: 'OB0EAA80C',
+    tictoProduct: 'P8F780872',
+    art: 'desinchar',
+    label: '7 dias',
+    line: 'rosto',
+    bullets: [
+      'Um hábito novo por dia, somando',
+      'Drenagem de 3 minutos e o frio da manhã',
+      'Foto do dia 1 e do dia 7 para comparar',
+      'Bônus: o que fazer com a olheira',
+    ],
+  },
+  {
+    id: 'corte-certo',
+    name: 'Haircut Xtreme',
+    short: 'Descubra o formato do seu rosto pelas 4 medidas e chegue no barbeiro com a frase pronta.',
+    price: 'R$ 12,90',
+    checkoutUrl: 'https://checkout.ticto.app/OA0C75342',
+    unlockedHref: '/area/p/corte-certo',
+    tictoOffer: 'OA0C75342',
+    tictoProduct: 'P3AB9C517',
+    art: 'corte',
+    label: '6 formatos',
+    line: 'rosto',
+    bullets: [
+      'Os 6 formatos: o que usar e o que evitar',
+      'Barba certa para cada formato',
+      'Frase pronta para mostrar ao barbeiro',
+      'Bônus: o produto certo e a manutenção em casa',
+    ],
+  },
+  {
+    id: 'testosterona-30',
+    name: 'Protocolo T-6',
+    short: 'Os 6 hábitos que estão derrubando a sua testosterona, ajustados um por bloco em 30 dias.',
+    price: 'R$ 27',
+    checkoutUrl: 'https://checkout.ticto.app/O2DF24EF7',
+    unlockedHref: '/area/p/testosterona-30',
+    tictoOffer: 'O2DF24EF7',
+    tictoProduct: 'PFBBA898A',
+    art: 'testo',
+    label: '30 dias',
+    line: 'corpo',
+    bullets: [
+      '6 blocos de 5 dias: sono, luz, força, prato, cintura, estresse',
+      'Diagnóstico no dia 0 e no dia 30',
+      'Sem hormônio, sem remédio, sem suplemento milagroso',
+      'Bônus: o exame certo, se precisar',
+    ],
+  },
+  {
+    id: 'treino-t',
+    name: 'Treino T (Exclusivo)',
+    short: '3 treinos de força por semana, 8 semanas, com o Método Reserva 2: a carga sobe toda semana, sem treinar até falhar.',
+    price: 'R$ 19,90',
+    checkoutUrl: 'https://checkout.ticto.app/OD5B130A3',
+    unlockedHref: '/area/p/treino-t',
+    tictoOffer: 'OD5B130A3',
+    tictoProduct: 'P21919F5E',
+    art: 'treino',
+    label: '8 semanas',
+    line: 'corpo',
+    bullets: [
+      'Treinos A, B e C com séries, repetições e descanso',
+      'Progressão de 8 semanas pelo Método Reserva 2',
+      'Versão em casa para semana sem academia',
+      'Bônus: treino de 20 minutos e caderno de cargas',
+    ],
+  },
+  {
+    id: 'prato-testosterona',
+    name: 'Diet of Max',
+    short: '21 refeições de comida comum para a testosterona em dia, medidas na mão, sem balança.',
+    price: 'R$ 14,90',
+    checkoutUrl: 'https://checkout.ticto.app/O14768AD4',
+    unlockedHref: '/area/p/prato-testosterona',
+    tictoOffer: 'O14768AD4',
+    tictoProduct: 'P626546DF',
+    art: 'prato',
+    label: '21 refeições',
+    line: 'corpo',
+    bullets: [
+      'Café, almoço e jantar para 7 dias',
+      'Lista de compras da semana',
+      'Porções medidas com a mão, sem balança',
+      'Bônus: lanches de 5 minutos e comer fora sem sair do plano',
+    ],
+  },
+  {
     id: 'pack-7-chas',
     name: 'Pack 7 Chás da Noite',
-    short: '7 receitas simples de chá e infusão para a noite, sem cafeína — uma por noite, preparo em poucos minutos.',
-    price: 'R$ 7',
+    short: 'Troque o café, o energético e a tela da noite por um chá sem cafeína: 7 receitas, uma para cada noite do Ritual Desliga, preparo em 5 minutos.',
+    price: 'R$ 9,90',
+    // Preço sobe de R$ 7 para R$ 9,90 (decisão do Kris, 06/12/2026): ajustar a oferta O4E8FB81B na Ticto também.
     checkoutUrl: 'https://payment.ticto.app/O4E8FB81B',
     unlockedHref: '/area/bonus',
     tictoOffer: 'O4E8FB81B',
     tictoProduct: 'P77174436',
+    art: 'cha',
+    line: 'sono',
+    label: '7 receitas',
+    bullets: [
+      '7 receitas sem cafeína, com ingredientes de mercado',
+      'Uma para cada noite do Ritual Desliga',
+      'Preparo em 5 minutos, sem utensílio especial',
+      'Libera aqui dentro assim que você desbloquear',
+    ],
   },
   {
     id: 'pack-blends',
     name: 'Pack Blends da Noite',
-    short: '7 misturas para a noite, para acompanhar o ritual de desligar antes de dormir.',
+    short: '7 misturas de ervas secas para a noite, sem cafeína, com a medida certa e o preparo de cada uma. Para variar o chá do Ritual Desliga.',
     price: 'R$ 14',
     checkoutUrl: 'https://payment.ticto.app/O099B8DDD',
-    unlockedHref: '/area/blends',
-    unavailable: true,
-    unavailableNote:
-      'Checkout ainda indisponível no momento — estamos finalizando a entrega deste produto. Assim que liberar, o botão aparece aqui.',
+    unlockedHref: '/area/p/pack-blends',
+    // Liberado em 06/12/2026 (decisão do Kris): ativar a oferta O099B8DDD na Ticto também.
     tictoOffer: 'O099B8DDD',
     tictoProduct: 'P8311883A',
+    art: 'blend',
+    line: 'sono',
+    label: '7 misturas',
+    bullets: [
+      '7 misturas: da mais suave (camomila) à mais forte (valeriana)',
+      'Lista de compras e como guardar as ervas',
+      'Uma troca sem cafeína para o café ou o doce da noite',
+      'Versão gelada para noite quente',
+    ],
   },
   {
     id: 'rotina-21-dias',
-    name: 'Rotina 21 Dias — Sono + Energia + Foco',
-    short: '21 dias guiados para consolidar o horário de dormir, a energia da manhã e o foco do dia — continua de onde o Ritual Desliga parou.',
+    name: 'Rotina 21 Dias',
+    short: '21 dias para travar o horário de dormir e acordar, ter energia de manhã sem depender de café e manter o foco. Continua de onde o Ritual Desliga parou.',
     price: 'R$ 97',
     oldPrice: 'R$ 197',
     checkoutUrl: 'https://payment.ticto.app/OEEF04991',
-    unlockedHref: '/area/rotina-21',
+    unlockedHref: '/area/p/rotina-21-dias',
     tictoOffer: 'OEEF04991',
     tictoProduct: 'P6F3C7316',
+    art: 'rotina',
+    line: 'sono',
+    label: '21 dias',
+    bullets: [
+      '3 fases de 7 dias: Desligar, Regular e Consolidar',
+      'Cafeína com horário e manhã com luz natural, sem depender de café',
+      'Plano para fim de semana e para o dia fora do trilho',
+      'Checklist e progresso salvos no app',
+    ],
   },
+];
+
+/** O Ritual Desliga como item da vitrine (linha sono). Acesso: profiles.has_access ou user_products 'ritual-desliga'. */
+export const RITUAL_PRODUCT: EcosystemProduct = {
+  id: 'ritual-desliga',
+  name: 'Ritual Desliga',
+  short: '7 noites para desligar a cabeça e dormir fundo. É dormindo que o corpo recupera o treino e desincha o rosto, e dormir pouco derruba a testosterona.',
+  price: 'R$ 27',
+  checkoutUrl: 'https://payment.ticto.app/O7FEDD8C4',
+  unlockedHref: '/area/noite/0',
+  tictoOffer: 'O7FEDD8C4',
+  tictoProduct: '',
+  art: 'ritual',
+  label: '7 noites',
+  line: 'sono',
+  bullets: [
+    'Uma noite por vez, 10 minutos cada',
+    'Áudio guiado de 5 minutos para ouvir deitado',
+    'Tabela de sono: horas, qualidade e energia ao acordar',
+    'A base do Protocolo T-6 e do Rosto Desinchado',
+  ],
+};
+
+/** Programas que já vêm dentro da Comunidade Mewers (liberados em lib/acesso.ts). */
+export const COMMUNITY_INCLUDES = ['angulo-maxilar', 'corte-certo', 'pack-7-chas'];
+
+/**
+ * Comunidade Mewers: assinatura com aula nova toda semana, conversas no feed
+ * e alguns programas inclusos. Assinatura mensal R$ 29,90 na Ticto (06/12/2026).
+ */
+export const COMMUNITY_PRODUCT: EcosystemProduct = {
+  id: 'comunidade-mewers',
+  name: 'Comunidade Mewers · 1 Aula Nova por Semana',
+  short: 'Uma aula nova toda semana sobre rosto, shape, testosterona e sono, conversa direto com a equipe e 3 programas já inclusos. Para quem quer ver o rosto mudar com gente do lado.',
+  price: 'R$ 29,90/mês',
+  checkoutUrl: 'https://checkout.ticto.app/O0608D9E5',
+  unlockedHref: '/area/feed',
+  tictoOffer: 'O0608D9E5',
+  tictoProduct: 'PF21B125E',
+  art: 'comunidade',
+  label: '1 aula/semana',
+  line: 'comunidade',
+  bullets: [
+    'Aula nova toda semana: rosto, shape, testosterona e sono',
+    'Conversas no feed com a equipe e com quem está no mesmo processo',
+    'Já inclusos: Jawline Shot, Haircut Xtreme e Pack 7 Chás da Noite',
+    'Tudo no mesmo app, com progresso salvo',
+  ],
+};
+
+/** Vitrine inteira: comunidade, programas novos, depois a linha sono. */
+export const ALL_PRODUCTS: EcosystemProduct[] = [
+  COMMUNITY_PRODUCT,
+  ...ECOSYSTEM_PRODUCTS.filter((p) => p.line !== 'sono'),
+  RITUAL_PRODUCT,
+  ...ECOSYSTEM_PRODUCTS.filter((p) => p.line === 'sono'),
 ];
 
 // Mapeamento oferta Ticto -> produto do ecossistema (usado pelo webhook).
@@ -110,6 +374,15 @@ export const TICTO_OFFER_MAP: Record<string, string> = {
   O4E8FB81B: 'pack-7-chas',
   O099B8DDD: 'pack-blends',
   OEEF04991: 'rotina-21-dias',
+  O0608D9E5: 'comunidade-mewers', // Comunidade Mewers, assinatura mensal
+  // Programas novos (loja Mewers na Ticto, 06/12/2026):
+  O23381BD8: 'mandibula-21',
+  OBC03051F: 'angulo-maxilar',
+  OB0EAA80C: 'rosto-desinchado',
+  OA0C75342: 'corte-certo',
+  O2DF24EF7: 'testosterona-30',
+  OD5B130A3: 'treino-t',
+  O14768AD4: 'prato-testosterona',
 };
 
 // ---------------------------------------------------------------------------
@@ -138,11 +411,11 @@ export type FeedPost = {
 export const FLASH_PROMO: FeedPost = {
   id: 'flash-rotina-21',
   kind: 'promocao',
-  author: 'Equipe Ritual Desliga',
+  author: 'Equipe Mewers',
   authorNote: 'Promoção relâmpago',
   time: 'Ativa agora',
   title: 'Rotina 21 Dias — de R$ 197 por R$ 97',
-  body: 'Promoção relâmpago no feed do app: continue o ritual por mais 21 dias, na mesma área. Toque para desbloquear — comprou, libera na hora.',
+  body: 'Sono, energia de manhã e foco por 21 dias, na mesma área. Toque para desbloquear — comprou, libera na hora.',
   ctaLabel: 'Desbloquear por R$ 97',
   ctaUrl: 'https://payment.ticto.app/OEEF04991',
   productId: 'rotina-21-dias',
@@ -150,30 +423,54 @@ export const FLASH_PROMO: FeedPost = {
 
 export const FEED_POSTS: FeedPost[] = [
   {
-    id: 'feed-aviso-noite-1',
+    id: 'feed-lingua',
     kind: 'aviso',
-    author: 'Equipe Ritual Desliga',
+    author: 'Equipe Mewers',
     authorNote: 'Aviso da equipe',
     time: 'Hoje',
-    title: 'Comece pela Noite 1 hoje',
-    body: 'Se você entrou hoje, faça só a Noite 1: papel, respiração 4-6 e o áudio guiado. 10 minutos. Não tente fazer as 7 noites de uma vez — o ritual é uma por noite.',
+    title: 'Teste de 10 segundos: onde está a sua língua agora?',
+    body: 'Agora, lendo isso. Se ela está solta no meio da boca ou encostada nos dentes de baixo, sobe a língua INTEIRA pro céu da boca: ponta, meio e fundo. Lábios fechados, respira pelo nariz. Isso não muda osso — muda como o seu rosto fica em repouso e na foto. Comenta "subi" se ela tava embaixo.',
   },
   {
-    id: 'feed-comunidade-1',
+    id: 'feed-lanc-mandibula',
+    kind: 'aviso',
+    author: 'Equipe Mewers',
+    authorNote: 'Lançamento',
+    time: 'Hoje',
+    title: 'Faceskin — 4 Camadas, 21 dias',
+    body: 'Os 4 pontos que escondem o maxilar, um bloco de cada vez: postura de língua e cabeça, inchaço, gordura no rosto, barba e ângulo de foto. 8 etapas com checklist e foto de antes e depois. Dá pra ver tudo o que tem dentro.',
+    ctaLabel: 'Ver as 8 etapas',
+    ctaUrl: '/area/p/mandibula-21',
+    productId: 'mandibula-21',
+  },
+  {
+    id: 'feed-pergunta',
     kind: 'comunidade',
     author: 'Kristopher',
     authorNote: 'Post da equipe',
     time: 'Hoje',
-    body: 'Conta aqui na comunidade: qual parte do ritual foi mais difícil na primeira noite — soltar o dia no papel, ficar sem tela ou pegar no sono? Responde nos comentários que eu leio tudo.',
+    body: 'Pergunta pra comunidade: o que mais esconde o seu maxilar hoje — gordura no rosto, papada de postura, rosto inchado de manhã ou barba no lugar errado? Responde aqui. Os próximos conteúdos saem das respostas.',
+  },
+  {
+    id: 'feed-sono-testo',
+    kind: 'aviso',
+    author: 'Equipe Mewers',
+    authorNote: 'Aviso da equipe',
+    time: 'Esta semana',
+    title: '5 horas de sono, uma semana',
+    body: 'Num estudo publicado na JAMA em 2011, homens jovens dormindo 5 horas por noite durante uma semana ficaram com a testosterona do dia 10 a 15% mais baixa. Antes de pensar em suplemento, conserta o sono. O Protocolo T-6 começa exatamente por aí.',
+    ctaLabel: 'Ver o protocolo de 30 dias',
+    ctaUrl: '/area/p/testosterona-30',
+    productId: 'testosterona-30',
   },
   {
     id: 'feed-aviso-chas',
     kind: 'aviso',
-    author: 'Equipe Ritual Desliga',
-    authorNote: 'Novo no app',
+    author: 'Equipe Mewers',
+    authorNote: 'Linha sono',
     time: 'Esta semana',
     title: 'Pack 7 Chás da Noite — R$ 7',
-    body: 'Um chá sem cafeína por noite, para acompanhar o ritual. Toque no cadeado na seção “Desbloqueie” para ver as 7 receitas.',
+    body: 'Um chá sem cafeína por noite, para quem está fazendo o Ritual Desliga. Toque para desbloquear.',
     ctaLabel: 'Desbloquear por R$ 7',
     ctaUrl: 'https://payment.ticto.app/O4E8FB81B',
     productId: 'pack-7-chas',

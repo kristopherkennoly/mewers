@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Nav from '@/components/Nav';
+import Art from '@/components/Art';
+import { IconCheck, IconClock, IconPlay } from '@/components/Icons';
 import { createClient } from '@/lib/supabase';
 import { ALL_MODULES } from '@/lib/content';
 
@@ -36,7 +38,7 @@ export default function NightPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  if (!mod) return <main className="container"><p>Módulo não encontrado.</p><Link href="/area">Voltar</Link></main>;
+  if (!mod) return <main className="screen center"><div className="panel"><p>Noite não encontrada.</p><Link className="btn" href="/area">Voltar ao início</Link></div></main>;
 
   async function save(complete: boolean) {
     const supabase = createClient();
@@ -53,73 +55,73 @@ export default function NightPage() {
 
   return (
     <>
-      <Nav />
-      <main className="container">
-        <Link className="backlink" href="/area">← Voltar ao programa</Link>
-        <div className="night-hero">
-          <p className="big">{mod.id === 0 ? '✦ Comece aqui' : `🌙 Noite ${mod.id} de 7`}</p>
-          <h1 style={{ fontSize: 26 }}>{mod.title}</h1>
-          <p className="muted">{mod.subtitle}</p>
-          <div className="stat-row">
-            <span className="stat">⏱ {mod.durationMin} min</span>
-            <span className="stat">🎯 {mod.focus}</span>
-            <span className="stat">✓ {doneCount}/{mod.checklist.length} passos</span>
-          </div>
-        </div>
-
-        <div className="section-head"><h2>Guia da noite</h2></div>
-        <div className="card tight">
-          <ol className="steps">{mod.guide.map((g, i) => <li key={i}>{g}</li>)}</ol>
-        </div>
-
-        <div className="audio">
-          <p className="eyebrow">Áudio guiado</p>
-          <h2 style={{ marginTop: 4 }}>Ouça antes de dormir — 5 min</h2>
-          <div className="playrow">
-            <button className="playbtn" aria-label="Ouvir áudio" onClick={() => { const a = document.querySelector('audio'); a?.play().catch(() => {}); }}>▶</button>
-            <div>
-              <strong>Áudio da {mod.id === 0 ? 'boas-vindas' : `Noite ${mod.id}`}</strong>
-              <p className="muted small" style={{ margin: 0 }}>Voz calma, pausas longas, sem música alta.</p>
+      <Nav back="/area" title={mod.id === 0 ? 'Comece aqui' : `Noite ${mod.id} de 7`} />
+      <main className="screen">
+        <section className="cover">
+          <div className="cover-art"><Art kind="noite" night={mod.id} /></div>
+          <div className="cover-body">
+            <span className="kicker">{mod.id === 0 ? 'Comece aqui' : `Noite ${mod.id} de 7`}</span>
+            <h1 className="h-lg">{mod.title.replace(/^Noite \d+ — /, '')}</h1>
+            <p className="muted">{mod.subtitle}</p>
+            <div className="chips">
+              <span className="chip"><IconClock size={14} /> {mod.durationMin} min</span>
+              <span className="chip">{mod.focus}</span>
+              <span className="chip"><IconCheck size={14} /> {doneCount}/{mod.checklist.length} passos</span>
             </div>
           </div>
-          <audio controls preload="none" src="">
-            Seu navegador não suporta áudio.
-          </audio>
-          <p className="small muted" style={{ marginTop: 12 }}><strong>Roteiro do áudio:</strong> {mod.audioScript}</p>
-        </div>
+        </section>
 
-        <div className="section-head"><h2>Checklist da noite</h2><span className="badge">{doneCount}/{mod.checklist.length}</span></div>
-        <div className="card tight">
+        <section className="player">
+          <button className="play" aria-label="Ouvir áudio" onClick={() => { const a = document.querySelector('audio'); a?.play().catch(() => {}); }}><IconPlay size={26} /></button>
+          <div className="player-body">
+            <span className="kicker">Áudio guiado · 5 min</span>
+            <strong>Áudio {mod.id === 0 ? 'de boas-vindas' : `da Noite ${mod.id}`}</strong>
+            <span className="muted small">Ouça deitado, luz baixa.</span>
+          </div>
+        </section>
+        <audio controls preload="none" src="" className="audio-el">Seu navegador não suporta áudio.</audio>
+        <details className="fold">
+          <summary>Roteiro do áudio</summary>
+          <p className="muted small">{mod.audioScript}</p>
+        </details>
+
+        <div className="row-head"><h2 className="h-sm">Guia da noite</h2><span className="muted small">{mod.guide.length} passos</span></div>
+        <ol className="steps">{mod.guide.map((g, i) => <li key={i}>{g}</li>)}</ol>
+
+        <div className="row-head"><h2 className="h-sm">Checklist</h2><span className="chip">{doneCount}/{mod.checklist.length}</span></div>
+        <div className="panel flush">
           {mod.checklist.map((c, i) => (
-            <label className="check" key={i}>
+            <label className={`check${checks[i] ? ' on' : ''}`} key={i}>
               <input type="checkbox" checked={checks[i] || false} onChange={() => setChecks(checks.map((v, j) => (j === i ? !v : v)))} />
+              <span className="box"><IconCheck size={15} /></span>
               <span>{c}</span>
             </label>
           ))}
         </div>
 
-        <div className="section-head"><h2>Tabela de sono</h2></div>
-        <div className="card">
-          <p className="muted small">Preencha na manhã seguinte — é assim que você vê o seu padrão em 7 noites.</p>
-          <label>Horas dormidas (aprox.)</label>
-          <input type="number" step="0.5" min="0" max="14" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="Ex.: 7.5" />
-          <label>Como foi a noite?</label>
+        <div className="row-head"><h2 className="h-sm">Tabela de sono</h2></div>
+        <div className="panel">
+          <p className="muted small" style={{ marginTop: 0 }}>Preencha na manhã seguinte. Em 7 noites você vê o seu padrão.</p>
+          <label className="field-label" htmlFor="horas">Horas dormidas (aprox.)</label>
+          <input id="horas" type="number" inputMode="decimal" step="0.5" min="0" max="14" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="Ex.: 7.5" />
+          <span className="field-label">Como foi a noite?</span>
           <div className="seg">
             {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" className={quality === n ? 'on' : ''} onClick={() => setQuality(n)}>{n}</button>
+              <button key={n} type="button" className={quality === n ? 'on' : ''} onClick={() => setQuality(n)} aria-pressed={quality === n}>{n}</button>
             ))}
           </div>
-          <label>Energia ao acordar</label>
+          <span className="field-label">Energia ao acordar</span>
           <div className="seg">
             {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" className={energy === n ? 'on' : ''} onClick={() => setEnergy(n)}>{n}</button>
+              <button key={n} type="button" className={energy === n ? 'on' : ''} onClick={() => setEnergy(n)} aria-pressed={energy === n}>{n}</button>
             ))}
           </div>
-          <button className="btn-ghost" onClick={() => save(false)}>Salvar progresso</button>
-          <div style={{ height: 10 }} />
-          <button className="btn" onClick={() => save(true)}>Concluir esta noite ✓</button>
-          {saved && <p className="small" style={{ marginTop: 12 }}>{saved}</p>}
+          <span className="seg-legend"><span>1 · ruim</span><span>5 · ótima</span></span>
         </div>
+
+        <button className="btn" onClick={() => save(true)}>Concluir esta noite <IconCheck size={18} /></button>
+        <button className="btn-ghost" onClick={() => save(false)} style={{ marginTop: 10 }}>Salvar e continuar depois</button>
+        {saved && <p className="toast" role="status">{saved}</p>}
       </main>
     </>
   );

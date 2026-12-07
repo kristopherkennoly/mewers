@@ -1,8 +1,15 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Art from '@/components/Art';
+import { Brand } from '@/components/Nav';
+import ThemeToggle from '@/components/ThemeToggle';
+import { IconCheck, IconChevron, IconLock } from '@/components/Icons';
 import { createClient } from '@/lib/supabase';
-import { PROGRAM, ALL_MODULES } from '@/lib/content';
+import { PROGRAM, ALL_PRODUCTS } from '@/lib/content';
+import { LINES } from '@/lib/programas';
+
+const PROGRAM_ID = 'ritual-desliga';
 
 export default function Home() {
   const [email, setEmail] = useState('');
@@ -11,60 +18,68 @@ export default function Home() {
       if (data.session) window.location.href = '/area';
     });
   }, []);
+
   return (
-    <main className="container">
-      <div className="hero">
-        <div className="moon">🌙</div>
-        <span className="badge gold">Mewers · Área de membros</span>
-        <h1>{PROGRAM.name}</h1>
-        <p>{PROGRAM.tagline}</p>
-        <div className="stat-row">
-          <span className="stat">🌙 7 noites guiadas</span>
-          <span className="stat">⏱ 10 min por noite</span>
-          <span className="stat">🎧 Áudio de 5 min</span>
-        </div>
-      </div>
+    <main className="landing">
+      <div className="landing-top"><span /><ThemeToggle compact /></div>
+      <section className="landing-hero">
+        <div className="landing-logo"><Brand big /></div>
+        <h1 className="h-hero center">Mandíbula, testosterona e sono. Num app só.</h1>
+        <p className="lead center">Protocolos guiados dia a dia, com checklist e progresso. Comece por um e desbloqueie os outros quando quiser.</p>
+      </section>
 
-      <div className="card">
-        <p className="eyebrow">Já comprou?</p>
-        <h2 style={{ marginTop: 4 }}>Entre na sua área</h2>
-        <p className="muted small">O acesso é liberado após a confirmação da compra na Ticto. Se você acabou de comprar e ainda não recebeu o acesso, fale com o suporte.</p>
-        <label>E-mail da compra</label>
-        <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" type="email" />
-        <Link className="btn" href={`/login${email ? `?email=${encodeURIComponent(email)}` : ''}`}>Entrar na área →</Link>
-        <div style={{ height: 10 }} />
-        <Link className="btn-ghost" href="/cadastro">Criar acesso com código</Link>
-      </div>
+      <section className="panel">
+        <span className="kicker">Já comprou?</span>
+        <h2 className="h-md">Entre no app</h2>
+        <label className="field-label" htmlFor="email">E-mail da compra</label>
+        <input id="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" type="email" autoComplete="email" />
+        <Link className="btn" href={`/login${email ? `?email=${encodeURIComponent(email)}` : ''}`}>Entrar na comunidade <IconChevron size={18} /></Link>
+        <Link className="btn-text" href="/cadastro">Primeiro acesso? Criar com código</Link>
+      </section>
 
-      <div className="section-head">
-        <h2>O que tem dentro</h2>
-        <span className="badge">7 noites + bônus</span>
-      </div>
-      {ALL_MODULES.map((m, i) => (
-        <div className="modrow" key={m.id} style={{ cursor: 'default' }}>
-          <span className="num">{i === 0 ? '✦' : `🌙`}</span>
-          <span className="body">
-            <strong>{m.title}</strong>
-            <span>{m.subtitle} · {m.durationMin} min</span>
-          </span>
-        </div>
+      {LINES.map((l) => (
+        <section key={l.id} className="line-group">
+          <div className="row-head"><h2 className="h-sm">{l.name}</h2><span className="muted small">{l.note}</span></div>
+          <div className="tiles">
+            {ALL_PRODUCTS.filter((p) => p.line === l.id).map((p) => {
+              const buy = p.id === PROGRAM_ID;
+              const inner = (
+                <>
+                  <span className="tile-img">
+                    <Art kind={p.art} />
+                    <span className="tile-chip">{p.label}</span>
+                    {!buy && <span className="tile-lock"><IconLock size={24} /></span>}
+                  </span>
+                  <span className="tile-cap"><strong>{p.name}</strong><span className={`tile-price${buy ? '' : ' soon'}`}>{buy ? p.price : p.unavailable ? 'Em breve' : 'Dentro do app'}</span></span>
+                </>
+              );
+              return buy
+                ? <a className="tile" href={p.checkoutUrl} key={p.id}>{inner}</a>
+                : <div className="tile locked" key={p.id}>{inner}</div>;
+            })}
+          </div>
+        </section>
       ))}
-      <div className="modrow" style={{ cursor: 'default' }}>
-        <span className="num">🎁</span>
-        <span className="body">
-          <strong>Bônus</strong>
-          <span>Pack 7 Chás da Noite e Guia do Quarto</span>
-        </span>
-      </div>
+      <p className="fineprint center">Comece por um programa. Os outros ficam com cadeado e você desbloqueia lá dentro.</p>
 
-      <div className="card">
-        <p className="eyebrow">Comece hoje</p>
-        <h2 style={{ marginTop: 4 }}>Ritual Desliga — {PROGRAM.price}</h2>
-        <p className="muted small">Guia escrito, áudio guiado de 5 minutos, checklist e tabela de sono — tudo dentro da área, sem arquivo solto para você se perder.</p>
-        <a className="btn" href={PROGRAM.checkoutUrl}>Quero o Ritual Desliga — {PROGRAM.price} →</a>
-        <p className="muted small" style={{ marginTop: 12 }}>Este programa é um ritual de rotina noturna. Não é tratamento médico e não promete curar insônia. Se você tem um problema de sono persistente, procure um profissional de saúde.</p>
-      </div>
-      <p className="muted small" style={{ textAlign: 'center' }}>Suporte: {PROGRAM.supportEmail} · <a href={PROGRAM.supportWhatsapp}>WhatsApp</a></p>
+      <div className="row-head"><h2 className="h-sm">Dentro do app</h2></div>
+      <ul className="ticks panel">
+        <li><IconCheck size={16} /> Uma etapa por vez, com passo a passo e checklist</li>
+        <li><IconCheck size={16} /> Progresso salvo: você sempre sabe qual é o próximo passo</li>
+        <li><IconCheck size={16} /> Foto e medida de partida para comparar no fim</li>
+        <li><IconCheck size={16} /> Feed com avisos da equipe e promoções relâmpago</li>
+      </ul>
+
+      <section className="panel buy">
+        <span className="kicker">Já disponível · comece pelo sono</span>
+        <h2 className="h-md">{PROGRAM.name}</h2>
+        <div className="sheet-price"><strong>{PROGRAM.price}</strong><span>pagamento único · entra na comunidade</span></div>
+        <a className="btn" href={PROGRAM.checkoutUrl}>Quero o Ritual Desliga <IconChevron size={18} /></a>
+        <p className="lead" style={{ marginTop: 0 }}>{PROGRAM.tagline} Dormir bem é o primeiro passo da testosterona.</p>
+        <p className="fineprint">Os programas Mewers são rotinas de hábito, aparência e treino. Não são tratamento médico, não usam hormônio nem remédio e não prometem mudar osso. Problema de sono, dor ou sintoma persistente: procure um profissional de saúde.</p>
+      </section>
+
+      <p className="fineprint center">Suporte: {PROGRAM.supportEmail} · <a href={PROGRAM.supportWhatsapp}>WhatsApp</a></p>
     </main>
   );
 }

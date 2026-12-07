@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import AuthShell from '@/components/AuthShell';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase';
 
 export default function CadastroPage() {
@@ -28,25 +29,20 @@ export default function CadastroPage() {
       : 'Cadastro criado. Seu acesso será liberado após a confirmação da compra — aguarde o e-mail ou fale com o suporte.');
   }
   return (
-    <main className="container">
-      <div className="hero" style={{ textAlign: 'center' }}>
-        <div className="moon">✦</div>
-        <h1 style={{ fontSize: 28 }}>Criar acesso</h1>
-        <p>O acesso à área é liberado após a compra do Ritual Desliga (R$ 27). Se você já comprou, use o código de acesso recebido.</p>
-      </div>
-      <form onSubmit={submit} className="card">
-        <label>Nome</label>
-        <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" />
-        <label>E-mail da compra</label>
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" />
-        <label>Senha (mín. 6 caracteres)</label>
-        <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Crie uma senha" />
-        <label>Código de acesso (se você recebeu um)</label>
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Opcional por enquanto" />
-        <button className="btn" type="submit">Criar meu acesso →</button>
-        {msg && <p className="small" style={{ marginTop: 12 }}>{msg}</p>}
-        <p className="small" style={{ textAlign: 'center', marginTop: 14 }}><Link href="/login">Já tenho acesso — entrar</Link></p>
+    <AuthShell title="Criar acesso" sub="O acesso é liberado após a compra de um programa da Mewers, como o Ritual Desliga (R$ 27). Já comprou? Use o código recebido.">
+      <form onSubmit={submit}>
+        <label className="field-label" htmlFor="nome">Nome</label>
+        <input id="nome" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" />
+        <label className="field-label" htmlFor="email">E-mail da compra</label>
+        <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" />
+        <label className="field-label" htmlFor="senha">Senha (mín. 6 caracteres)</label>
+        <input id="senha" type="password" autoComplete="new-password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Crie uma senha" />
+        <label className="field-label" htmlFor="codigo">Código de acesso (se você recebeu um)</label>
+        <input id="codigo" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Opcional por enquanto" />
+        <button className="btn" type="submit">Criar meu acesso</button>
+        {msg && <p className="toast" role="status">{msg}</p>}
       </form>
-    </main>
+      <p className="fineprint center">Já tem acesso? <Link href="/login">Entrar</Link></p>
+    </AuthShell>
   );
 }

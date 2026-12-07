@@ -2,6 +2,7 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import AuthShell from '@/components/AuthShell';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase';
 
 function LoginForm() {
@@ -25,22 +26,17 @@ function LoginForm() {
     window.location.href = '/area';
   }
   return (
-    <main className="container">
-      <div className="hero" style={{ textAlign: 'center' }}>
-        <div className="moon">🌙</div>
-        <h1 style={{ fontSize: 28 }}>Entrar na área</h1>
-        <p>Use o e-mail e a senha criados no cadastro. O acesso é liberado após a confirmação da compra.</p>
-      </div>
-      <form onSubmit={submit} className="card">
-        <label>E-mail</label>
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" />
-        <label>Senha</label>
-        <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Sua senha" />
-        <button className="btn" type="submit">Entrar →</button>
-        {msg && <p className="small" style={{ marginTop: 12 }}>{msg}</p>}
-        <p className="small" style={{ textAlign: 'center', marginTop: 14 }}>Ainda não tem acesso? <Link href="/cadastro">Criar acesso com código</Link> · <Link href="/">Voltar</Link></p>
+    <AuthShell title="Entrar na comunidade" sub="Use o e-mail e a senha que você criou no cadastro.">
+      <form onSubmit={submit}>
+        <label className="field-label" htmlFor="email">E-mail</label>
+        <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" />
+        <label className="field-label" htmlFor="senha">Senha</label>
+        <input id="senha" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Sua senha" />
+        <button className="btn" type="submit">Entrar</button>
+        {msg && <p className="toast" role="status">{msg}</p>}
       </form>
-    </main>
+      <p className="fineprint center">Ainda não tem acesso? <Link href="/cadastro">Criar acesso</Link></p>
+    </AuthShell>
   );
 }
 export default function LoginPage() {

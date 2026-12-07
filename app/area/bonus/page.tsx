@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Nav from '@/components/Nav';
 import { createClient } from '@/lib/supabase';
-import { TEAS, ROOM_GUIDE, PROGRAM } from '@/lib/content';
+import Art from '@/components/Art';
+import { IconCheck, IconChevron, IconLock } from '@/components/Icons';
+import { TEAS, ROOM_GUIDE, PROGRAM, ECOSYSTEM_PRODUCTS } from '@/lib/content';
 
 /**
  * Bônus dentro da área.
@@ -26,56 +28,61 @@ export default function BonusPage() {
     })();
   }, []);
 
+  const chas = ECOSYSTEM_PRODUCTS.find((x) => x.id === 'pack-7-chas')!;
   return (
     <>
-      <Nav />
-      <main className="container">
-        <Link className="backlink" href="/area">← Voltar ao programa</Link>
-        <p className="eyebrow">Bônus</p>
-        <h1>Bônus dentro da área</h1>
-        <p className="muted">Guia do Quarto incluído no seu acesso ao Ritual Desliga.</p>
+      <Nav back="/area" title="Bônus" />
+      <main className="screen">
+        <section className="hello">
+          <span className="kicker">Bônus</span>
+          <h1 className="h-xl">Para a sua noite</h1>
+          <p className="muted">O Guia do Quarto já vem no seu acesso. Os packs são extras que você desbloqueia aqui dentro.</p>
+        </section>
 
-        <div className="card">
-          <span className="badge gold">🍵 Pack 7 Chás da Noite</span>
-          <h2 style={{ marginTop: 10 }}>{hasChas ? '✓ Desbloqueado' : '🔒 7 receitas para a noite'}</h2>
-          <p className="muted">7 receitas simples de chá e infusão para a noite, sem cafeína — uma por noite, preparo em poucos minutos.</p>
-          {hasChas === null ? (
-            <p>Carregando…</p>
-          ) : hasChas ? (
-            <>
-              <span className="pill ok">✓ Desbloqueado</span>
-              <ul>{TEAS.map((t) => <li key={t.night}><strong>Noite {t.night} — {t.name}.</strong> {t.note}</li>)}</ul>
-              <p className="small muted">Sem promessa de efeito medicinal. Se você usa medicação ou tem alguma condição de saúde, converse com um profissional antes de incluir uma planta nova na rotina.</p>
-            </>
-          ) : (
-            <>
-              <span className="pill">🔒 Bloqueado — R$ 7</span>
-              <p className="muted">As 7 receitas aparecem aqui depois do desbloqueio. Toque abaixo para ir direto ao checkout — comprou, libera na hora.</p>
-              <a className="btn" href="https://payment.ticto.app/O4E8FB81B" target="_blank" rel="noopener noreferrer">Desbloquear — R$ 7 →</a>
-            </>
-          )}
-        </div>
+        <section className="cover">
+          <div className="cover-art short"><Art kind="cha" scene /></div>
+          <div className="cover-body">
+            <span className="kicker">Pack 7 Chás da Noite</span>
+            <h2 className="h-md">7 receitas para a noite</h2>
+            <p className="muted small">7 receitas simples de chá e infusão para a noite, sem cafeína — uma por noite, preparo em poucos minutos.</p>
+            {hasChas === null ? (
+              <div className="loader" aria-label="Carregando" />
+            ) : hasChas ? (
+              <>
+                <span className="chip ok"><IconCheck size={14} /> Desbloqueado</span>
+                <ol className="recipes">
+                  {TEAS.map((t) => (
+                    <li key={t.night}><span className="recipe-n">{t.night}</span><span><strong>{t.name}</strong><span className="muted small">{t.note}</span></span></li>
+                  ))}
+                </ol>
+                <p className="fineprint">Sem promessa de efeito medicinal. Se você usa medicação ou tem alguma condição de saúde, converse com um profissional antes de incluir uma planta nova na rotina.</p>
+              </>
+            ) : (
+              <>
+                <p className="muted small">As 7 receitas aparecem aqui depois do desbloqueio.</p>
+                <a className="btn" href={chas.checkoutUrl} target="_blank" rel="noopener noreferrer"><IconLock size={18} /> Desbloquear por {chas.price}</a>
+                <p className="fineprint">Comprou, libera na hora nesta mesma área.</p>
+              </>
+            )}
+          </div>
+        </section>
 
-        <div className="card">
-          <span className="badge">🌿 Pack Blends da Noite</span>
-          <h2 style={{ marginTop: 10 }}>7 misturas para a noite</h2>
-          <p className="muted">Produto à parte, R$ 14. No momento o checkout está indisponível — estamos finalizando a entrega deste produto.</p>
-          <Link className="btn-ghost" href="/area/blends">Ver o Pack Blends →</Link>
-        </div>
+        <Link href="/area/blends" className="list-row">
+          <span className="list-ico thumb"><Art kind="blend" /></span>
+          <span className="list-body"><strong>Pack Blends da Noite</strong><span>R$ 14 · checkout indisponível no momento</span></span>
+          <IconChevron size={18} />
+        </Link>
 
-        <div className="section-head"><h2>🛏 Guia do Quarto</h2><span className="badge gold">Incluído</span></div>
-        <div className="card tight">
-          {ROOM_GUIDE.map((r) => (
-            <div className="modrow" key={r.title} style={{ cursor: 'default', boxShadow: 'none', margin: '8px 0' }}>
-              <span className="num">✦</span>
-              <span className="body">
-                <strong>{r.title}</strong>
-                <span>{r.text}</span>
-              </span>
+        <div className="row-head"><h2 className="h-sm">Guia do Quarto</h2><span className="chip ok">Incluído</span></div>
+        <div className="room">
+          {ROOM_GUIDE.map((r, i) => (
+            <div className="room-item" key={r.title}>
+              <span className="recipe-n">{i + 1}</span>
+              <span><strong>{r.title}</strong><span className="muted small">{r.text}</span></span>
             </div>
           ))}
         </div>
-        <p className="muted small" style={{ textAlign: 'center' }}>Suporte: {PROGRAM.supportEmail} · <a href={PROGRAM.supportWhatsapp}>WhatsApp</a></p>
+        <p className="fineprint center">Suporte: {PROGRAM.supportEmail} · <a href={PROGRAM.supportWhatsapp}>WhatsApp</a></p>
       </main>
     </>
   );
