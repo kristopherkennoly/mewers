@@ -7,3 +7,9 @@ out
 *.log
 .next-build
 *.tsbuildinfo
+
+# provador de sons (só local)
+public/provador.html
+public/som/provador/
+public/provador-jogo.html
+public/provador-maduro.html

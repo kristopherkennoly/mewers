@@ -15,7 +15,9 @@
 export type Momento = 'toque' | 'concluir' | 'desbloquear' | 'abrir' | 'conquista';
 export type Casa = 'cozinha' | 'maeempaz' | 'mewers' | 'liriuns' | 'lapis';
 
-type Passo = { arq: string; vol: number; atraso?: number };
+/* varia: desvio aleatório de altura (0.03 = ±3%), para não soar sempre igual.
+   sobe: repetido em até 8 s, sobe meio tom a cada vez (até 4), como combo de jogo. */
+type Passo = { arq: string; vol: number; atraso?: number; varia?: number; sobe?: boolean };
 type Perfil = Record<Momento, Passo[]> & { vibra: Record<Momento, number | number[]> };
 
 const V = { leve: 10, sucesso: [12, 30, 18], caixa: [18, 40, 28], nada: 0 };
@@ -40,14 +42,16 @@ export const PERFIS: Record<Casa, Perfil> = {
     conquista: [{ arq: 'brilho', vol: 0.55 }],
     vibra: { toque: 6, concluir: 10, desbloquear: [10, 40, 14], abrir: V.nada, conquista: [10, 40, 14] },
   },
-  // jogo, energia: cadeado seco, caixa cheia, "subida" de nível
+  // maduro, cinema: metal, trava mecânica e grave de trailer (Mixkit, ver public/som/FONTES-mewers.md).
+  // Cada momento é uma mixagem pronta, sincronizada com a animação: a trava toca no tremor do
+  // cadeado (0–300 ms) e o impacto grave cai em 300 ms, quando ele abre e o produto aparece.
   mewers: {
-    toque: [{ arq: 'clique', vol: 0.7 }],
-    concluir: [{ arq: 'pop', vol: 0.8 }],
-    desbloquear: [{ arq: 'destrava', vol: 0.7 }, { arq: 'cash3', vol: 0.9, atraso: 150 }],
-    abrir: [{ arq: 'pop', vol: 0.4 }],
-    conquista: [{ arq: 'subida', vol: 0.8 }, { arq: 'cash3', vol: 0.6, atraso: 500 }],
-    vibra: { toque: 12, concluir: [15, 30, 25], desbloquear: [25, 40, 40], abrir: 8, conquista: [25, 40, 40, 40, 60] },
+    toque: [{ arq: 'clique', vol: 0.6 }],
+    concluir: [{ arq: 'mw-concluir', vol: 0.75, varia: 0.02, sobe: true }],
+    desbloquear: [{ arq: 'mw-desbloquear', vol: 1 }],
+    abrir: [{ arq: 'mw-abrir', vol: 0.45, varia: 0.04 }],
+    conquista: [{ arq: 'mw-conquista', vol: 1 }],
+    vibra: { toque: 10, concluir: [12, 30, 28], desbloquear: [30, 270, 60, 40, 30], abrir: 8, conquista: [10, 60, 10, 60, 10, 760, 80] },
   },
   // reverente: sem dinheiro no ouvido; brilho (luz) e virar de página
   liriuns: {
@@ -93,16 +97,28 @@ function destravar() {
     usados.forEach(carregar);
   } catch {}
 }
-function tocarArq(arq: string, vol: number) {
+function tocarArq(arq: string, vol: number, rate = 1) {
   try {
     if (ctx && ctx.state === 'suspended') ctx.resume();
     const b = buffers[arq];
     if (ctx && b) {
       const s = ctx.createBufferSource(), g = ctx.createGain();
-      g.gain.value = vol; s.buffer = b; s.connect(g); g.connect(ctx.destination); s.start(0); return;
+      g.gain.value = vol; s.buffer = b; s.playbackRate.value = rate; s.connect(g); g.connect(ctx.destination); s.start(0); return;
     }
-    const a = new Audio(`/som/${arq}.mp3`); a.volume = vol; a.play().catch(() => {});
+    const a = new Audio(`/som/${arq}.mp3`); a.volume = vol; a.playbackRate = rate; (a as any).preservesPitch = false; a.play().catch(() => {});
   } catch {}
+}
+let ultimoSobe = 0, degrau = 0;
+function altura(p: Passo): number {
+  let r = 1;
+  if (p.sobe) {
+    const agora = Date.now();
+    degrau = agora - ultimoSobe < 8000 ? Math.min(degrau + 1, 4) : 0;
+    ultimoSobe = agora;
+    r *= Math.pow(2, degrau / 12);
+  }
+  if (p.varia) r *= 1 + (Math.random() * 2 - 1) * p.varia;
+  return r;
 }
 function vibrar(p: number | number[]) { try { if (p && navigator.vibrate) navigator.vibrate(p); } catch {} }
 
@@ -112,7 +128,7 @@ export function momento(m: Momento) {
   const perfil = PERFIS[casa];
   vibrar(perfil.vibra[m]);
   if (!somLigado()) return;
-  perfil[m].forEach(p => (p.atraso ? setTimeout(() => tocarArq(p.arq, p.vol), p.atraso) : tocarArq(p.arq, p.vol)));
+  perfil[m].forEach(p => { const r = altura(p); p.atraso ? setTimeout(() => tocarArq(p.arq, p.vol, r), p.atraso) : tocarArq(p.arq, p.vol, r); });
 }
 
 /** Compatível com a v1. */
