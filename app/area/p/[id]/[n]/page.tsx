@@ -7,6 +7,7 @@ import Art from '@/components/Art';
 import { IconCheck, IconChevron, IconClock } from '@/components/Icons';
 import { carregarAcesso } from '@/lib/acesso';
 import { lerProgresso, salvarEtapa } from '@/lib/progresso';
+import { momento } from '@/lib/som';
 import { getProgram } from '@/lib/programas';
 import { ALL_PRODUCTS } from '@/lib/content';
 
@@ -22,6 +23,7 @@ export default function ModulePage() {
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [checks, setChecks] = useState<boolean[]>([]);
   const [msg, setMsg] = useState('');
+  const [pulo, setPulo] = useState(false);
 
   useEffect(() => {
     if (!mod) return;
@@ -57,6 +59,8 @@ export default function ModulePage() {
     const where = await salvarEtapa(userId, id, n, { completed: complete, checklist: checks });
     const extra = where === 'aparelho' ? ' (guardado neste aparelho)' : '';
     setMsg(complete ? `Etapa concluída${extra}.` : `Progresso salvo${extra}.`);
+    if (complete) momento(n + 1 >= prog!.modules.length ? 'conquista' : 'concluir');
+    if (complete) setPulo(true);
     if (complete) setTimeout(() => { window.location.href = n + 1 < prog!.modules.length ? `/area/p/${id}/${n + 1}` : `/area/p/${id}`; }, 900);
   }
 
@@ -96,7 +100,7 @@ export default function ModulePage() {
           ))}
         </div>
 
-        <button className="btn" onClick={() => save(true)}>{last ? 'Concluir o programa' : 'Concluir e ir para a próxima'} <IconChevron size={18} /></button>
+        <button className={`btn${pulo ? (last ? ' mv-pula mv-brilho' : ' mv-pula') : ''}`} data-sem-som onClick={() => save(true)}>{last ? 'Concluir o programa' : 'Concluir e ir para a próxima'} <IconChevron size={18} /></button>
         <button className="btn-ghost" onClick={() => save(false)} style={{ marginTop: 10 }}>Salvar e continuar depois</button>
         {msg && <p className="toast" role="status">{msg}</p>}
       </main>

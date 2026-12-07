@@ -1,0 +1,55 @@
+/* Movimento dos apps low ticket · v2 (07/12/2026)
+ * Mesma gramática em todos. Cada casa só troca as 4 variáveis do bloco [data-casa].
+ * Colocar <html data-casa="lapis"> (ou no body). Ver ../HARMONIA.md.
+ */
+:root {
+  --mv-rapido: 140ms;   /* toque, troca de estado */
+  --mv-medio: 260ms;    /* entrada de tela, folha */
+  --mv-lento: 520ms;    /* desbloqueio, conquista */
+  --mv-mola: cubic-bezier(.34, 1.56, .64, 1);  /* passa um pouco e volta */
+  --mv-suave: cubic-bezier(.22, 1, .36, 1);    /* desacelera sem quicar */
+  --mv-curva: var(--mv-mola);
+  --mv-escala-toque: .96;
+}
+[data-casa="cozinha"] { --mv-curva: var(--mv-mola); --mv-escala-toque: .96; }
+[data-casa="lapis"]   { --mv-curva: cubic-bezier(.3, 1.8, .6, 1); --mv-escala-toque: .94; }
+[data-casa="mewers"]  { --mv-rapido: 110ms; --mv-medio: 200ms; --mv-curva: cubic-bezier(.2, 1.4, .5, 1); --mv-escala-toque: .95; }
+[data-casa="maeempaz"]{ --mv-rapido: 180ms; --mv-medio: 360ms; --mv-lento: 720ms; --mv-curva: var(--mv-suave); --mv-escala-toque: .98; }
+[data-casa="liriuns"] { --mv-rapido: 180ms; --mv-medio: 380ms; --mv-lento: 800ms; --mv-curva: var(--mv-suave); --mv-escala-toque: .98; }
+
+/* 1 · TOQUE: o botão afunda e volta */
+button, a, [role="button"] { transition: transform var(--mv-rapido) var(--mv-curva), filter var(--mv-rapido); }
+button:active, a:active, [role="button"]:active { transform: scale(var(--mv-escala-toque)); }
+
+/* 2 · ENTRADA: tela e listas sobem 8px e aparecem; itens em cascata (style="--i:0..n") */
+.mv-entra { animation: mv-entra var(--mv-medio) var(--mv-suave) both; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes mv-entra { from { opacity: 0; transform: translateY(8px); } }
+
+/* 3 · ABRIR: folha de baixo com mola */
+.mv-folha { animation: mv-folha var(--mv-medio) var(--mv-curva) both; }
+@keyframes mv-folha { from { transform: translateY(100%); } }
+
+/* 4 · CONCLUIR: check desenhado + pulo */
+.mv-check path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: mv-risca var(--mv-medio) var(--mv-suave) forwards; }
+@keyframes mv-risca { to { stroke-dashoffset: 0; } }
+.mv-pula { animation: mv-pula var(--mv-medio) var(--mv-curva); }
+@keyframes mv-pula { 40% { transform: scale(1.12); } }
+
+/* 5 · DESBLOQUEAR: cadeado treme, abre, capa sai do desfoque */
+.mv-cadeado { animation: mv-treme 300ms ease-in-out, mv-abre var(--mv-lento) var(--mv-curva) 300ms forwards; transform-origin: 50% 80%; }
+@keyframes mv-treme { 20%, 60% { transform: rotate(-8deg); } 40%, 80% { transform: rotate(8deg); } }
+@keyframes mv-abre { to { transform: translateY(-6px) rotate(-12deg); opacity: 0; } }
+.mv-revela { animation: mv-revela var(--mv-lento) var(--mv-suave) 350ms both; }
+@keyframes mv-revela { from { filter: blur(10px) saturate(.4); transform: scale(.97); } }
+
+/* 6 · CONQUISTA: brilho que passa por cima (sequência, nível, 100%) */
+.mv-brilho { position: relative; overflow: hidden; }
+.mv-brilho::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-100%); animation: mv-passa var(--mv-lento) var(--mv-suave) forwards; }
+@keyframes mv-passa { to { transform: translateX(100%); } }
+
+/* Quem pediu menos movimento: só esmaece, sem pular nem deslizar. ?anim=1 força (demo no Mac do Kris). */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-anim="1"]) *, html:not([data-anim="1"]) *::before, html:not([data-anim="1"]) *::after {
+    animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important;
+  }
+}

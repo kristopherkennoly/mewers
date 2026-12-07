@@ -1,6 +1,7 @@
 'use client';
 import { createClient } from './supabase';
 import { COMMUNITY_INCLUDES } from './content';
+import { tocarCaixa } from './som';
 
 export type Acesso = {
   userId: string;
@@ -9,6 +10,8 @@ export type Acesso = {
   hasAccess: boolean;
   /** Ids dos produtos liberados, já incluindo 'ritual-desliga' para quem comprou o Ritual. */
   owned: Set<string>;
+  /** Produtos que aparecem como seus pela 1ª vez neste aparelho. */
+  novos: string[];
 };
 
 /**
@@ -38,11 +41,42 @@ export async function carregarAcesso(): Promise<Acesso | null> {
   if (profile?.has_access && profile.access_source !== 'produto') owned.add('ritual-desliga');
   // Quem assina a Comunidade Mewers leva os programas inclusos.
   if (owned.has('comunidade-mewers')) COMMUNITY_INCLUDES.forEach((id) => owned.add(id));
+  const novos = celebrarDesbloqueio(user.id, owned);
   return {
     userId: user.id,
     email: user.email || '',
     name: String(profile?.full_name || user.user_metadata?.full_name || ''),
     hasAccess,
     owned,
+    novos,
   };
+}
+
+const chaveVistos = (userId: string) => `mewers-liberados-${userId}`;
+
+/** Marca produtos como já comemorados neste aparelho. */
+export function marcarVistos(userId: string, ids: string[]) {
+  let vistos: string[] = [];
+  try { vistos = JSON.parse(localStorage.getItem(chaveVistos(userId)) || '[]'); } catch {}
+  try { localStorage.setItem(chaveVistos(userId), JSON.stringify(Array.from(new Set([...vistos, ...ids])))); } catch {}
+}
+
+/**
+ * Caixa registradora só quando algo foi liberado de verdade: um produto que
+ * aparece como seu pela 1ª vez neste aparelho. Nunca no toque do cadeado antes
+ * de pagar. O navegador bloqueia som sem toque prévio: se a página abriu sem
+ * toque (volta do checkout), manda para /obrigada, onde o botão
+ * "Liberar meu acesso" toca a caixa e abre o cadeado.
+ */
+function celebrarDesbloqueio(userId: string, owned: Set<string>): string[] {
+  if (typeof window === 'undefined') return [];
+  let vistos: string[] = [];
+  try { vistos = JSON.parse(localStorage.getItem(chaveVistos(userId)) || '[]'); } catch {}
+  const novos = Array.from(owned).filter((id) => !vistos.includes(id));
+  if (!novos.length || window.location.pathname.startsWith('/obrigada')) return novos;
+  const ativa = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive;
+  if (ativa === false) { window.location.replace('/obrigada'); return novos; }
+  marcarVistos(userId, novos);
+  tocarCaixa();
+  return novos;
 }

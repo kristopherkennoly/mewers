@@ -1,0 +1,135 @@
+'use client';
+/*
+ * Kit de som + momentos dos apps low ticket · v2 (07/12/2026)
+ * Mesma gramática em todos os apps; cada casa só troca o PERFIL (qual som e volume em cada momento).
+ * Ver ../HARMONIA.md. Arquivos de som: kit-som/public/som/* → public/som/ do app.
+ *
+ * Uso:
+ *   iniciarSom()                      → no layout raiz (clique em todo botão/link)
+ *   momento('concluir')               → marcou dia/item como feito
+ *   momento('desbloquear')            → liberou algo pago (obrigada, 1ª abertura)  [= tocarCaixa()]
+ *   momento('abrir')                  → abriu folha/kit/capítulo
+ *   momento('conquista')              → sequência, nível, fase nova, 100%
+ */
+
+export type Momento = 'toque' | 'concluir' | 'desbloquear' | 'abrir' | 'conquista';
+export type Casa = 'cozinha' | 'maeempaz' | 'mewers' | 'liriuns' | 'lapis';
+
+type Passo = { arq: string; vol: number; atraso?: number };
+type Perfil = Record<Momento, Passo[]> & { vibra: Record<Momento, number | number[]> };
+
+const V = { leve: 10, sucesso: [12, 30, 18], caixa: [18, 40, 28], nada: 0 };
+
+/* O mesmo clique em todos. A personalidade aparece nos outros 4 momentos. */
+export const PERFIS: Record<Casa, Perfil> = {
+  // quente, caseira: estalo de panela/pop e caixa cheia
+  cozinha: {
+    toque: [{ arq: 'clique', vol: 0.6 }],
+    concluir: [{ arq: 'pop', vol: 0.7 }],
+    desbloquear: [{ arq: 'destrava', vol: 0.5 }, { arq: 'cash3', vol: 0.8, atraso: 180 }],
+    abrir: [{ arq: 'papel', vol: 0.45 }],
+    conquista: [{ arq: 'brilho', vol: 0.5 }, { arq: 'cash3', vol: 0.5, atraso: 250 }],
+    vibra: { toque: V.leve, concluir: V.sucesso, desbloquear: V.caixa, abrir: V.nada, conquista: V.caixa },
+  },
+  // noite, calma: tudo mais baixo e macio; caixa baixa, brilho na frente
+  maeempaz: {
+    toque: [{ arq: 'clique', vol: 0.4 }],
+    concluir: [{ arq: 'brilho', vol: 0.4 }],
+    desbloquear: [{ arq: 'brilho', vol: 0.45 }, { arq: 'cash3', vol: 0.45, atraso: 220 }],
+    abrir: [{ arq: 'papel', vol: 0.3 }],
+    conquista: [{ arq: 'brilho', vol: 0.55 }],
+    vibra: { toque: 6, concluir: 10, desbloquear: [10, 40, 14], abrir: V.nada, conquista: [10, 40, 14] },
+  },
+  // jogo, energia: cadeado seco, caixa cheia, "subida" de nível
+  mewers: {
+    toque: [{ arq: 'clique', vol: 0.7 }],
+    concluir: [{ arq: 'pop', vol: 0.8 }],
+    desbloquear: [{ arq: 'destrava', vol: 0.7 }, { arq: 'cash3', vol: 0.9, atraso: 150 }],
+    abrir: [{ arq: 'pop', vol: 0.4 }],
+    conquista: [{ arq: 'subida', vol: 0.8 }, { arq: 'cash3', vol: 0.6, atraso: 500 }],
+    vibra: { toque: 12, concluir: [15, 30, 25], desbloquear: [25, 40, 40], abrir: 8, conquista: [25, 40, 40, 40, 60] },
+  },
+  // reverente: sem dinheiro no ouvido; brilho (luz) e virar de página
+  liriuns: {
+    toque: [{ arq: 'clique', vol: 0.4 }],
+    concluir: [{ arq: 'brilho', vol: 0.45 }],
+    desbloquear: [{ arq: 'brilho', vol: 0.6 }],
+    abrir: [{ arq: 'papel', vol: 0.4 }],
+    conquista: [{ arq: 'brilho', vol: 0.6 }],
+    vibra: { toque: 6, concluir: 10, desbloquear: [10, 40, 14], abrir: V.nada, conquista: [10, 40, 14] },
+  },
+  // lúdico, papel: risco de lápis ao concluir, caixa no desbloqueio
+  lapis: {
+    toque: [{ arq: 'clique', vol: 0.6 }],
+    concluir: [{ arq: 'lapis', vol: 0.7 }, { arq: 'pop', vol: 0.5, atraso: 260 }],
+    desbloquear: [{ arq: 'destrava', vol: 0.5 }, { arq: 'cash3', vol: 0.8, atraso: 180 }],
+    abrir: [{ arq: 'papel', vol: 0.5 }],
+    conquista: [{ arq: 'subida', vol: 0.6 }, { arq: 'pop', vol: 0.6, atraso: 450 }],
+    vibra: { toque: V.leve, concluir: V.sucesso, desbloquear: V.caixa, abrir: V.nada, conquista: V.caixa },
+  },
+};
+
+const CHAVE = 'lt-som';
+let casa: Casa = 'cozinha';
+let ctx: AudioContext | null = null;
+const buffers: Record<string, AudioBuffer> = {};
+let destravado = false;
+
+export function somLigado(): boolean { try { return localStorage.getItem(CHAVE) !== '0'; } catch { return true; } }
+export function setSom(ligado: boolean) { try { localStorage.setItem(CHAVE, ligado ? '1' : '0'); } catch {} }
+
+function carregar(arq: string) {
+  if (!ctx || buffers[arq]) return;
+  fetch(`/som/${arq}.mp3`).then(r => r.arrayBuffer()).then(a => ctx!.decodeAudioData(a, b => { buffers[arq] = b; })).catch(() => {});
+}
+function destravar() {
+  if (destravado || typeof window === 'undefined') return;
+  destravado = true;
+  try {
+    const AC = window.AudioContext || (window as any).webkitAudioContext;
+    ctx = new AC();
+    const usados = new Set<string>();
+    Object.values(PERFIS[casa]).forEach(v => Array.isArray(v) && v.forEach((p: Passo) => usados.add(p.arq)));
+    usados.forEach(carregar);
+  } catch {}
+}
+function tocarArq(arq: string, vol: number) {
+  try {
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    const b = buffers[arq];
+    if (ctx && b) {
+      const s = ctx.createBufferSource(), g = ctx.createGain();
+      g.gain.value = vol; s.buffer = b; s.connect(g); g.connect(ctx.destination); s.start(0); return;
+    }
+    const a = new Audio(`/som/${arq}.mp3`); a.volume = vol; a.play().catch(() => {});
+  } catch {}
+}
+function vibrar(p: number | number[]) { try { if (p && navigator.vibrate) navigator.vibrate(p); } catch {} }
+
+/** Toca um momento da gramática com o perfil da casa. */
+export function momento(m: Momento) {
+  destravar();
+  const perfil = PERFIS[casa];
+  vibrar(perfil.vibra[m]);
+  if (!somLigado()) return;
+  perfil[m].forEach(p => (p.atraso ? setTimeout(() => tocarArq(p.arq, p.vol), p.atraso) : tocarArq(p.arq, p.vol)));
+}
+
+/** Compatível com a v1. */
+export const tocarCaixa = () => momento('desbloquear');
+
+/** Chamar uma vez no layout raiz: iniciarSom('lapis'). */
+export function iniciarSom(c: Casa = 'cozinha'): () => void {
+  casa = c;
+  if (typeof window === 'undefined') return () => {};
+  const onFirst = () => destravar();
+  const onClick = (e: MouseEvent) => {
+    const alvo = (e.target as Element | null)?.closest?.('button, a, summary, [role="button"], [data-som]');
+    if (!alvo || alvo.closest('[data-sem-som]')) return;
+    momento('toque');
+  };
+  addEventListener('pointerdown', onFirst, { once: true, capture: true });
+  addEventListener('keydown', onFirst, { once: true, capture: true });
+  document.addEventListener('click', onClick, true);
+  return () => document.removeEventListener('click', onClick, true);
+}

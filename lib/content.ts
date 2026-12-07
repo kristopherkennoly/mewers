@@ -25,12 +25,12 @@ export const PROGRAM = {
   priceNote: 'Acesso à área de membros',
   supportEmail: 'kristopherkennoly@gmail.com',
   supportWhatsapp: 'https://wa.me/5538998135905',
-  checkoutUrl: 'https://payment.ticto.app/O7FEDD8C4',
+  checkoutUrl: 'https://checkout.ticto.app/O7FEDD8C4',
   rotina21: {
     name: 'Rotina 21 Dias',
     price: 'R$ 97',
     oldPrice: 'R$ 197',
-    checkoutUrl: 'https://payment.ticto.app/OEEF04991',
+    checkoutUrl: 'https://checkout.ticto.app/OEEF04991',
     pitch:
       'Você completou as 7 noites. A Rotina 21 Dias trava o que o Ritual começou: horário fixo de dormir e acordar, cafeína com hora, manhã com luz e um plano para os dias ruins.',
     bullets: [
@@ -254,7 +254,7 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
     short: 'Troque o café, o energético e a tela da noite por um chá sem cafeína: 7 receitas, uma para cada noite do Ritual Desliga, preparo em 5 minutos.',
     price: 'R$ 9,90',
     // Preço sobe de R$ 7 para R$ 9,90 (decisão do Kris, 06/12/2026): ajustar a oferta O4E8FB81B na Ticto também.
-    checkoutUrl: 'https://payment.ticto.app/O4E8FB81B',
+    checkoutUrl: 'https://checkout.ticto.app/O4E8FB81B',
     unlockedHref: '/area/bonus',
     tictoOffer: 'O4E8FB81B',
     tictoProduct: 'P77174436',
@@ -273,7 +273,7 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
     name: 'Pack Blends da Noite',
     short: '7 misturas de ervas secas para a noite, sem cafeína, com a medida certa e o preparo de cada uma. Para variar o chá do Ritual Desliga.',
     price: 'R$ 14',
-    checkoutUrl: 'https://payment.ticto.app/O099B8DDD',
+    checkoutUrl: 'https://checkout.ticto.app/O099B8DDD',
     unlockedHref: '/area/p/pack-blends',
     // Liberado em 06/12/2026 (decisão do Kris): ativar a oferta O099B8DDD na Ticto também.
     tictoOffer: 'O099B8DDD',
@@ -294,7 +294,7 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
     short: '21 dias para travar o horário de dormir e acordar, ter energia de manhã sem depender de café e manter o foco. Continua de onde o Ritual Desliga parou.',
     price: 'R$ 97',
     oldPrice: 'R$ 197',
-    checkoutUrl: 'https://payment.ticto.app/OEEF04991',
+    checkoutUrl: 'https://checkout.ticto.app/OEEF04991',
     unlockedHref: '/area/p/rotina-21-dias',
     tictoOffer: 'OEEF04991',
     tictoProduct: 'P6F3C7316',
@@ -316,7 +316,7 @@ export const RITUAL_PRODUCT: EcosystemProduct = {
   name: 'Ritual Desliga',
   short: '7 noites para desligar a cabeça e dormir fundo. É dormindo que o corpo recupera o treino e desincha o rosto, e dormir pouco derruba a testosterona.',
   price: 'R$ 27',
-  checkoutUrl: 'https://payment.ticto.app/O7FEDD8C4',
+  checkoutUrl: 'https://checkout.ticto.app/O7FEDD8C4',
   unlockedHref: '/area/noite/0',
   tictoOffer: 'O7FEDD8C4',
   tictoProduct: '',
@@ -417,7 +417,7 @@ export const FLASH_PROMO: FeedPost = {
   title: 'Rotina 21 Dias — de R$ 197 por R$ 97',
   body: 'Sono, energia de manhã e foco por 21 dias, na mesma área. Toque para desbloquear — comprou, libera na hora.',
   ctaLabel: 'Desbloquear por R$ 97',
-  ctaUrl: 'https://payment.ticto.app/OEEF04991',
+  ctaUrl: 'https://checkout.ticto.app/OEEF04991',
   productId: 'rotina-21-dias',
 };
 
@@ -472,7 +472,7 @@ export const FEED_POSTS: FeedPost[] = [
     title: 'Pack 7 Chás da Noite — R$ 7',
     body: 'Um chá sem cafeína por noite, para quem está fazendo o Ritual Desliga. Toque para desbloquear.',
     ctaLabel: 'Desbloquear por R$ 7',
-    ctaUrl: 'https://payment.ticto.app/O4E8FB81B',
+    ctaUrl: 'https://checkout.ticto.app/O4E8FB81B',
     productId: 'pack-7-chas',
   },
 ];

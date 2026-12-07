@@ -7,12 +7,14 @@ import Art from '@/components/Art';
 import { IconCheck, IconClock, IconPlay } from '@/components/Icons';
 import { createClient } from '@/lib/supabase';
 import { ALL_MODULES } from '@/lib/content';
+import { momento } from '@/lib/som';
 
 export default function NightPage() {
   const params = useParams();
   const id = Number(params.id);
   const mod = ALL_MODULES.find((m) => m.id === id);
   const [checks, setChecks] = useState<boolean[]>([]);
+  const [pulo, setPulo] = useState(false);
   const [hours, setHours] = useState('');
   const [quality, setQuality] = useState(3);
   const [energy, setEnergy] = useState(3);
@@ -48,6 +50,8 @@ export default function NightPage() {
       sleep_quality: quality, wake_energy: energy, updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id,night_id' });
     setSaved(error ? 'Não consegui salvar: ' + error.message : complete ? 'Noite concluída. Bom descanso.' : 'Progresso salvo.');
+    if (complete) momento('concluir');
+    if (complete) setPulo(true);
     if (complete) setTimeout(() => { window.location.href = '/area'; }, 900);
   }
 
@@ -119,7 +123,7 @@ export default function NightPage() {
           <span className="seg-legend"><span>1 · ruim</span><span>5 · ótima</span></span>
         </div>
 
-        <button className="btn" onClick={() => save(true)}>Concluir esta noite <IconCheck size={18} /></button>
+        <button className={`btn${pulo ? ' mv-pula' : ''}`} data-sem-som onClick={() => save(true)}>Concluir esta noite <IconCheck size={18} /></button>
         <button className="btn-ghost" onClick={() => save(false)} style={{ marginTop: 10 }}>Salvar e continuar depois</button>
         {saved && <p className="toast" role="status">{saved}</p>}
       </main>

@@ -5,6 +5,7 @@ import Art from './Art';
 import { IconLock, IconCheck, IconChevron } from './Icons';
 import { ALL_PRODUCTS, type EcosystemProduct } from '@/lib/content';
 import { LINES, type Line } from '@/lib/programas';
+import { momento } from '@/lib/som';
 
 /**
  * Vitrine (modelo HuskyApp): grade de capas, agrupada por linha.
@@ -28,7 +29,7 @@ function Tile({ p, owned, onOpen }: { p: EcosystemProduct; owned: boolean; onOpe
     );
   }
   return (
-    <button type="button" className="tile locked" onClick={() => onOpen(p)} aria-label={`${p.name}, bloqueado, ${p.price}`}>
+    <button type="button" className="tile locked" data-sem-som onClick={() => { momento('abrir'); onOpen(p); }} aria-label={`${p.name}, bloqueado, ${p.price}`}>
       <span className="tile-img">
         <Art kind={p.art} />
         <span className="tile-chip">{p.label}</span>
@@ -74,7 +75,7 @@ export default function UnlockGrid({ unlocked, grouped = false, only }: { unlock
 
       {open && (
         <div className="sheet-wrap" onClick={() => setOpen(null)}>
-          <div className="sheet" role="dialog" aria-modal="true" aria-label={open.name} onClick={(e) => e.stopPropagation()}>
+          <div className="sheet mv-folha" role="dialog" aria-modal="true" aria-label={open.name} onClick={(e) => e.stopPropagation()}>
             <span className="sheet-grip" />
             <div className="sheet-art">
               <Art kind={open.art} />

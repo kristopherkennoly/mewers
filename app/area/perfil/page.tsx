@@ -5,6 +5,7 @@ import Nav from '@/components/Nav';
 import { createClient } from '@/lib/supabase';
 import Art from '@/components/Art';
 import ThemeToggle from '@/components/ThemeToggle';
+import SomToggle from '@/components/SomToggle';
 import { IconCheck, IconChevron, IconLock, IconLogout, IconWhats } from '@/components/Icons';
 import { PROGRAM, ALL_PRODUCTS, NIGHTS } from '@/lib/content';
 import { carregarAcesso } from '@/lib/acesso';
@@ -60,10 +61,10 @@ export default function PerfilPage() {
 
         <div className="row-head"><h2 className="h-sm">Meus produtos</h2></div>
         <div className="panel flush">
-          {[...ALL_PRODUCTS].sort((x, y) => Number(unlocked.has(y.id)) - Number(unlocked.has(x.id))).map((p) => {
+          {[...ALL_PRODUCTS].sort((x, y) => Number(unlocked.has(y.id)) - Number(unlocked.has(x.id))).map((p, i) => {
             const isOpen = unlocked.has(p.id);
             return (
-              <Link href={isOpen ? p.unlockedHref : '/area/desbloqueie'} className="list-row bare" key={p.id}>
+              <Link href={isOpen ? p.unlockedHref : '/area/desbloqueie'} className="list-row bare mv-entra" style={{ ['--i' as string]: i }} key={p.id}>
                 <span className="list-ico thumb"><Art kind={p.art} /></span>
                 <span className="list-body"><strong>{p.name}</strong><span>{isOpen ? (p.id === 'ritual-desliga' ? `Desbloqueado · ${doneNights}/${NIGHTS.length} noites` : 'Desbloqueado') : p.unavailable ? 'Em breve' : `Bloqueado · ${p.price}`}</span></span>
                 {isOpen ? <span className="chip ok"><IconCheck size={13} /> Seu</span> : <IconLock size={18} />}
@@ -75,6 +76,7 @@ export default function PerfilPage() {
         <div className="row-head"><h2 className="h-sm">Ajustes</h2></div>
         <div className="panel flush">
           <ThemeToggle />
+          <SomToggle />
           <a href={PROGRAM.supportWhatsapp} className="list-row bare">
             <span className="list-ico"><IconWhats size={20} /></span>
             <span className="list-body"><strong>WhatsApp do suporte</strong><span>{PROGRAM.supportEmail}</span></span>

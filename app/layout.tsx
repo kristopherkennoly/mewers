@@ -1,10 +1,12 @@
 import './globals.css';
+import '@/lib/momentos.css';
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
+import SomInit from '@/components/SomInit';
 
 const sans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 
-const THEME_SCRIPT = `try{var t=localStorage.getItem('mewers-tema');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`;
+const THEME_SCRIPT = `try{var t=localStorage.getItem('mewers-tema');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t;if(/[?&]anim=1/.test(location.search))document.documentElement.dataset.anim='1'}catch(e){document.documentElement.dataset.theme='dark'}`;
 
 export const metadata: Metadata = {
   title: 'Mewers — Comunidade',
@@ -22,12 +24,13 @@ export const viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={sans.variable} suppressHydrationWarning>
+    <html lang="pt-BR" data-casa="mewers" className={sans.variable} suppressHydrationWarning>
       <head>
         {/* Aplica o tema antes de pintar a tela: escolha salva, senão o modo do aparelho. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <link rel="preconnect" href="https://checkout.ticto.app" />
       </head>
-      <body>{children}</body>
+      <body><SomInit />{children}</body>
     </html>
   );
 }
