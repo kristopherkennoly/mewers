@@ -10,7 +10,7 @@ import { TEAS, ROOM_GUIDE, PROGRAM, ECOSYSTEM_PRODUCTS } from '@/lib/content';
 /**
  * Bônus dentro da área.
  * - Guia do Quarto: incluído no acesso ao Ritual Desliga (R$ 27).
- * - Pack 7 Chás da Noite: produto à parte (R$ 7, checkout O4E8FB81B).
+ * - 7 Chás sem Cafeína do Ritual Desliga: produto à parte (checkout O4E8FB81B).
  *   As receitas só aparecem para quem desbloqueou; para os demais, a página
  *   mostra o teaser + botão Desbloquear. Sem isso, o cadeado da grade
  *   seria só enfeite — o conteúdo estaria liberado de graça.
@@ -29,6 +29,7 @@ export default function BonusPage() {
   }, []);
 
   const chas = ECOSYSTEM_PRODUCTS.find((x) => x.id === 'pack-7-chas')!;
+  const blends = ECOSYSTEM_PRODUCTS.find((x) => x.id === 'pack-blends')!;
   return (
     <>
       <Nav back="/area" title="Bônus" />
@@ -42,7 +43,7 @@ export default function BonusPage() {
         <section className="cover">
           <div className="cover-art short"><Art kind="cha" scene /></div>
           <div className="cover-body">
-            <span className="kicker">Pack 7 Chás da Noite</span>
+            <span className="kicker">{chas.name}</span>
             <h2 className="h-md">7 receitas para a noite</h2>
             <p className="muted small">7 receitas simples de chá e infusão para a noite, sem cafeína — uma por noite, preparo em poucos minutos.</p>
             {hasChas === null ? (
@@ -69,7 +70,7 @@ export default function BonusPage() {
 
         <Link href="/area/blends" className="list-row">
           <span className="list-ico thumb"><Art kind="blend" /></span>
-          <span className="list-body"><strong>Pack Blends da Noite</strong><span>R$ 14 · checkout indisponível no momento</span></span>
+          <span className="list-body"><strong>{blends.name}</strong><span>{blends.metodo} · {blends.price}</span></span>
           <IconChevron size={18} />
         </Link>
 

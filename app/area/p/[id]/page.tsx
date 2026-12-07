@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Nav from '@/components/Nav';
 import Art from '@/components/Art';
+import Selo from '@/components/Selo';
 import { IconCheck, IconChevron, IconClock, IconLock } from '@/components/Icons';
 import { carregarAcesso } from '@/lib/acesso';
 import { lerProgresso, type ProgramState } from '@/lib/progresso';
@@ -45,6 +46,7 @@ export default function ProgramPage() {
           <div className="cover-body">
             <span className="kicker">{product.label}</span>
             <h1 className="h-lg">{prog.name}</h1>
+            <Selo p={{ name: prog.name, metodo: product.metodo }} />
             <p className="muted">{prog.tagline}</p>
             <div className="chips">
               <span className="chip">{total} etapas</span>

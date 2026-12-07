@@ -255,7 +255,7 @@ export const PROGRAMS: Program[] = [
   {
     id: 'corte-certo',
     line: 'rosto',
-    name: 'Haircut Xtreme',
+    name: 'Haircut Xtreme · O Corte pelas 4 Medidas do Rosto',
     tagline: 'Descubra o formato do seu rosto pelas 4 medidas, chegue no barbeiro com a frase pronta e mantenha o corte em casa.',
     howTo: [
       'Comece pela etapa "Descobrir o formato". Depois abra só o seu formato.',
@@ -314,7 +314,7 @@ export const PROGRAMS: Program[] = [
         steps: ['Pegue 10 a 20 minutos de luz natural de manhã, ao ar livre, sem óculos escuros. Isso ajusta o relógio do corpo e melhora o sono da noite.', 'Bata 8 mil passos por dia. Desça um ponto antes, suba de escada, ande no telefone.', 'Vitamina D: só suplemente com exame e orientação. Não tome no escuro.'],
         checklist: ['Luz natural de manhã', 'Bati 8 mil passos', 'Mantive o sono'] },
       { tag: 'Dias 11–15', title: 'Treino de força', subtitle: 'Exercício grande, carga de verdade', minutes: 50,
-        steps: ['3 treinos de força por semana (ex.: segunda, quarta e sexta).', 'Priorize exercícios que usam muito músculo: agachamento, levantamento terra, supino, remada, barra.', '3 a 4 séries de 6 a 10 repetições, terminando cada série com 1 a 2 repetições ainda sobrando. Descanso de 1,5 a 2 minutos.', 'O Treino T (Exclusivo) tem os 3 treinos prontos e a progressão de 8 semanas.'],
+        steps: ['3 treinos de força por semana (ex.: segunda, quarta e sexta).', 'Priorize exercícios que usam muito músculo: agachamento, levantamento terra, supino, remada, barra.', '3 a 4 séries de 6 a 10 repetições, terminando cada série com 1 a 2 repetições ainda sobrando. Descanso de 1,5 a 2 minutos.', 'O Treino T tem os 3 treinos prontos e a progressão de 8 semanas.'],
         checklist: ['Fiz o treino de força', 'Usei exercícios grandes', 'Mantive sono e passos'] },
       { tag: 'Dias 16–20', title: 'O prato', subtitle: 'Sem dieta de fome', minutes: 10,
         steps: ['Proteína: 1,6 g por kg por dia. 80 kg ≈ 130 g — algo como 4 ovos + 2 filés de frango + 1 bife ao longo do dia.', 'Não corte gordura de vez: ovo, carne, azeite, abacate e castanha ficam. Dietas com muito pouca gordura estão ligadas a testosterona mais baixa.', 'Zinco e magnésio vêm da comida: carne vermelha, ovos, feijão, castanhas e semente de abóbora.', 'Não faça déficit pesado: comer muito pouco por muito tempo derruba a testosterona. O Diet of Max tem as 21 refeições prontas.'],
@@ -333,7 +333,7 @@ export const PROGRAMS: Program[] = [
   {
     id: 'treino-t',
     line: 'corpo',
-    name: 'Treino T (Exclusivo)',
+    name: 'Treino T · 8 Semanas · Método Reserva 2',
     tagline: '3 treinos de força por semana, 8 semanas, com o Método Reserva 2: a carga sobe toda semana, sem treinar até falhar.',
     howTo: [
       'Segunda Treino A, quarta Treino B, sexta Treino C. Pode trocar os dias, nunca dois iguais seguidos.',
@@ -374,7 +374,7 @@ export const PROGRAMS: Program[] = [
   {
     id: 'prato-testosterona',
     line: 'corpo',
-    name: 'Diet of Max',
+    name: 'Diet of Max · 21 Pratos Medidos na Mão',
     tagline: '21 refeições de comida comum para quem treina e quer a testosterona em dia: proteína, gordura boa e zinco no lugar certo, medidos na mão, sem balança.',
     howTo: [
       'As porções são para um homem de uns 75 a 85 kg que treina. Mais pesado ou com mais fome: aumente o carboidrato. Quer perder barriga: mantenha a proteína e diminua o carboidrato.',
@@ -419,7 +419,7 @@ export const PROGRAMS: Program[] = [
   {
     id: 'rotina-21-dias',
     line: 'sono',
-    name: 'Rotina 21 Dias',
+    name: 'Rotina 21 Dias · Relógio Travado',
     tagline: '21 dias para travar o horário de dormir e acordar, ter energia de manhã sem depender de café e manter o foco. Continua de onde o Ritual Desliga parou.',
     howTo: [
       '3 fases de 7 dias: Desligar (a noite), Regular (a manhã e o dia) e Consolidar (fim de semana e dias ruins).',
@@ -461,7 +461,7 @@ export const PROGRAMS: Program[] = [
   {
     id: 'pack-blends',
     line: 'sono',
-    name: 'Pack Blends da Noite',
+    name: '7 Blends da Noite · Medida na Colher',
     tagline: '7 misturas de ervas secas para a noite, sem cafeína, com medida, preparo e o momento certo de tomar. Para variar o chá do Ritual Desliga.',
     howTo: [
       'Comece pela etapa "Montar o estoque": a lista de compras e o preparo padrão valem para as 7 misturas.',

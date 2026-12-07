@@ -27,7 +27,7 @@ export const PROGRAM = {
   supportWhatsapp: 'https://wa.me/5538998135905',
   checkoutUrl: 'https://checkout.ticto.app/O7FEDD8C4',
   rotina21: {
-    name: 'Rotina 21 Dias',
+    name: 'Rotina 21 Dias · Relógio Travado',
     price: 'R$ 97',
     oldPrice: 'R$ 197',
     checkoutUrl: 'https://checkout.ticto.app/OEEF04991',
@@ -67,6 +67,8 @@ export type EcosystemProduct = {
   tictoProduct: string; // código do produto na Ticto
   /** Capa desenhada em components/Art.tsx. */
   art: ArtKind;
+  /** Selo do método (nome próprio do jeito de resolver). Aparece embaixo do título na loja, no cadeado e na página do produto. */
+  metodo?: string;
   /** Etiqueta curta da capa (ex.: "7 receitas"). */
   label: string;
   /** O que vem dentro — aparece na folha de desbloqueio. Só fatos do produto. */
@@ -118,6 +120,7 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
   {
     id: 'mandibula-21',
     name: 'Faceskin — 4 Camadas',
+    metodo: 'Método das 4 Camadas',
     short: 'O método das 4 camadas que escondem o seu maxilar — gordura, inchaço, postura e ângulo —, tiradas uma por vez em 21 dias.',
     price: 'R$ 27',
     checkoutUrl: 'https://checkout.ticto.app/O23381BD8',
@@ -137,6 +140,7 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
   {
     id: 'angulo-maxilar',
     name: 'Jawline Shot',
+    metodo: 'Câmera Primeiro, Pose Depois',
     short: '15 poses que marcam o maxilar em qualquer foto, o ajuste de câmera que vem antes de todas e 2 bônus.',
     price: 'R$ 9,90',
     checkoutUrl: 'https://checkout.ticto.app/OBC03051F',
@@ -156,6 +160,7 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
   {
     id: 'rosto-desinchado',
     name: 'Rosto Desinchado — Sal, Água e Gelo',
+    metodo: 'Método Sal, Água e Gelo',
     short: 'O Método Sal, Água e Gelo: as 3 alavancas do rosto seco ao acordar, mais sono, álcool e drenagem, em 7 dias.',
     price: 'R$ 14,90',
     checkoutUrl: 'https://checkout.ticto.app/OB0EAA80C',
@@ -174,7 +179,8 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
   },
   {
     id: 'corte-certo',
-    name: 'Haircut Xtreme',
+    name: 'Haircut Xtreme · O Corte pelas 4 Medidas do Rosto',
+    metodo: 'As 4 Medidas do Rosto',
     short: 'Descubra o formato do seu rosto pelas 4 medidas e chegue no barbeiro com a frase pronta.',
     price: 'R$ 12,90',
     checkoutUrl: 'https://checkout.ticto.app/OA0C75342',
@@ -194,6 +200,7 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
   {
     id: 'testosterona-30',
     name: 'Protocolo T-6',
+    metodo: '6 Hábitos, 1 por Bloco',
     short: 'Os 6 hábitos que estão derrubando a sua testosterona, ajustados um por bloco em 30 dias.',
     price: 'R$ 27',
     checkoutUrl: 'https://checkout.ticto.app/O2DF24EF7',
@@ -212,7 +219,8 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
   },
   {
     id: 'treino-t',
-    name: 'Treino T (Exclusivo)',
+    name: 'Treino T · 8 Semanas · Método Reserva 2',
+    metodo: 'Método Reserva 2',
     short: '3 treinos de força por semana, 8 semanas, com o Método Reserva 2: a carga sobe toda semana, sem treinar até falhar.',
     price: 'R$ 19,90',
     checkoutUrl: 'https://checkout.ticto.app/OD5B130A3',
@@ -231,7 +239,8 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
   },
   {
     id: 'prato-testosterona',
-    name: 'Diet of Max',
+    name: 'Diet of Max · 21 Pratos Medidos na Mão',
+    metodo: 'Medido na Mão, sem Balança',
     short: '21 refeições de comida comum para a testosterona em dia, medidas na mão, sem balança.',
     price: 'R$ 14,90',
     checkoutUrl: 'https://checkout.ticto.app/O14768AD4',
@@ -250,7 +259,8 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
   },
   {
     id: 'pack-7-chas',
-    name: 'Pack 7 Chás da Noite',
+    name: '7 Chás sem Cafeína do Ritual Desliga',
+    metodo: '1 por Noite, na Ordem do Ritual',
     short: 'Troque o café, o energético e a tela da noite por um chá sem cafeína: 7 receitas, uma para cada noite do Ritual Desliga, preparo em 5 minutos.',
     price: 'R$ 9,90',
     // Preço sobe de R$ 7 para R$ 9,90 (decisão do Kris, 06/12/2026): ajustar a oferta O4E8FB81B na Ticto também.
@@ -270,7 +280,8 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
   },
   {
     id: 'pack-blends',
-    name: 'Pack Blends da Noite',
+    name: '7 Blends da Noite · Medida na Colher',
+    metodo: 'Medida na Colher',
     short: '7 misturas de ervas secas para a noite, sem cafeína, com a medida certa e o preparo de cada uma. Para variar o chá do Ritual Desliga.',
     price: 'R$ 14',
     checkoutUrl: 'https://checkout.ticto.app/O099B8DDD',
@@ -290,7 +301,8 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
   },
   {
     id: 'rotina-21-dias',
-    name: 'Rotina 21 Dias',
+    name: 'Rotina 21 Dias · Relógio Travado',
+    metodo: 'Relógio Travado',
     short: '21 dias para travar o horário de dormir e acordar, ter energia de manhã sem depender de café e manter o foco. Continua de onde o Ritual Desliga parou.',
     price: 'R$ 97',
     oldPrice: 'R$ 197',
@@ -314,7 +326,8 @@ export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
 export const RITUAL_PRODUCT: EcosystemProduct = {
   id: 'ritual-desliga',
   name: 'Ritual Desliga',
-  short: '7 noites para desligar a cabeça e dormir fundo. É dormindo que o corpo recupera o treino e desincha o rosto, e dormir pouco derruba a testosterona.',
+  metodo: 'O Sono que Seca o Rosto',
+  short: 'A Noite Curta incha o rosto de manhã e pesa no treino. 7 noites para desligar a cabeça e dormir fundo. É dormindo que o corpo recupera o treino e desincha o rosto, e dormir pouco derruba a testosterona.',
   price: 'R$ 27',
   checkoutUrl: 'https://checkout.ticto.app/O7FEDD8C4',
   unlockedHref: '/area/noite/0',

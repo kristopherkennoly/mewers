@@ -6,12 +6,13 @@ import UnlockGrid from '@/components/UnlockGrid';
 import BannerCarousel, { type Banner } from '@/components/BannerCarousel';
 import { FlashPromo } from '@/components/FeedList';
 import Art from '@/components/Art';
+import Selo from '@/components/Selo';
 import { IconCheck, IconChevron, IconClock } from '@/components/Icons';
 import { createClient } from '@/lib/supabase';
 import { carregarAcesso } from '@/lib/acesso';
 import { lerProgresso } from '@/lib/progresso';
 import { PROGRAMS } from '@/lib/programas';
-import { PROGRAM, ALL_MODULES, NIGHTS, ALL_PRODUCTS } from '@/lib/content';
+import { PROGRAM, ALL_MODULES, NIGHTS, ALL_PRODUCTS, RITUAL_PRODUCT } from '@/lib/content';
 
 type Row = { night_id: number; completed: boolean };
 type ProgCard = { id: string; done: number; total: number; next: string };
@@ -148,7 +149,7 @@ export default function AreaPage() {
             </section>
 
             <div className="row-head">
-              <h2 className="h-sm">{PROGRAM.name} · 7 noites</h2>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h2 className="h-sm">{PROGRAM.name} · 7 noites</h2><Selo p={RITUAL_PRODUCT} /></span>
               <span className="muted small">{pct}% concluído</span>
             </div>
             <div className="rail">

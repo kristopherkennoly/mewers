@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Art from './Art';
+import Selo from './Selo';
 import { IconLock, IconCheck, IconChevron } from './Icons';
 import { ALL_PRODUCTS, type EcosystemProduct } from '@/lib/content';
 import { LINES, type Line } from '@/lib/programas';
@@ -24,7 +25,7 @@ function Tile({ p, owned, onOpen }: { p: EcosystemProduct; owned: boolean; onOpe
           <span className="tile-chip">{p.label}</span>
           <span className="tile-owned"><IconCheck size={14} /> Seu</span>
         </span>
-        <span className="tile-cap"><strong>{p.name}</strong><span className="tile-price owned"><IconCheck size={13} /> Abrir</span></span>
+        <span className="tile-cap"><strong>{p.name}</strong><Selo p={p} /><span className="tile-price owned"><IconCheck size={13} /> Abrir</span></span>
       </Link>
     );
   }
@@ -37,6 +38,7 @@ function Tile({ p, owned, onOpen }: { p: EcosystemProduct; owned: boolean; onOpe
       </span>
       <span className="tile-cap">
         <strong>{p.name}</strong>
+        <Selo p={p} />
         <span className={`tile-price${p.unavailable ? ' soon' : ''}`}>{p.unavailable ? 'Em breve' : p.price}</span>
       </span>
     </button>
@@ -83,6 +85,7 @@ export default function UnlockGrid({ unlocked, grouped = false, only }: { unlock
             </div>
             <span className="kicker">Desbloqueie dentro do app</span>
             <h2 className="sheet-title">{open.name}</h2>
+            <Selo p={open} />
             <p className="muted">{open.short}</p>
             <ul className="ticks">
               {open.bullets.map((b) => <li key={b}><IconCheck size={16} /> {b}</li>)}
