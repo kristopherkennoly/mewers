@@ -24,6 +24,9 @@ export const IconLock = ({ size, className }: P) => (
 export const IconUnlock = ({ size, className }: P) => (
   <svg {...base(size)} className={className}><rect x="4.5" y="10.5" width="15" height="10" rx="3" /><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5" /></svg>
 );
+export const IconProgresso = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}><path d="M4 20h16" /><rect x="5.5" y="12" width="3.2" height="5.5" rx="1" /><rect x="10.4" y="8" width="3.2" height="9.5" rx="1" /><rect x="15.3" y="4" width="3.2" height="13.5" rx="1" /></svg>
+);
 export const IconUser = ({ size, className }: P) => (
   <svg {...base(size)} className={className}><circle cx="12" cy="8" r="4" /><path d="M4 20.5c1.5-3.6 4.5-5.5 8-5.5s6.5 1.9 8 5.5" /></svg>
 );

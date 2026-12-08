@@ -7,6 +7,7 @@ import { IconCheck } from '@/components/Icons';
 import { carregarAcesso, marcarVistos, type Acesso } from '@/lib/acesso';
 import { ALL_PRODUCTS } from '@/lib/content';
 import { momento } from '@/lib/som';
+import { Festa, Barra, Conta } from '@/components/Movimento';
 
 /**
  * Volta do checkout. O navegador só deixa tocar som depois de um toque, então
@@ -14,20 +15,6 @@ import { momento } from '@/lib/som';
  * caixa registradora + cadeado abrindo. Se o pagamento ainda não chegou,
  * confere de novo a cada poucos segundos.
  */
-/** Confete da casa Mewers: vermelho, branco e azul, em leque saindo do cadeado. */
-const CONFETE = Array.from({ length: 34 }, (_, i) => {
-  const ang = (-90 + (i / 34) * 360 + (i % 3) * 7) * (Math.PI / 180);
-  const dist = 110 + ((i * 37) % 90);
-  return {
-    x: Math.round(Math.cos(ang) * dist),
-    y: Math.round(Math.sin(ang) * dist * 0.85 - 40),
-    r: (i * 53) % 360,
-    cor: ['#df2134', '#ffffff', '#ff5a6b', '#7d8cff'][i % 4],
-    atraso: (i % 5) * 18,
-    forma: i % 3 === 0 ? 'tira' : 'ponto',
-  };
-});
-
 export default function ObrigadaPage() {
   const [acesso, setAcesso] = useState<Acesso | null>(null);
   const [aberto, setAberto] = useState(false);
@@ -60,9 +47,16 @@ export default function ObrigadaPage() {
   const esperando = acesso !== null && novos.length === 0;
   const [destaque, ...outros] = novos;
 
+  // Som no mesmo quadro em que a animação começa (depois do render), para o impacto grave
+  // (300 ms no arquivo) cair junto do clarão (--mv-pre = 300 ms no CSS), mesmo em celular lento.
+  useEffect(() => {
+    if (!aberto) return;
+    const r = requestAnimationFrame(() => momento('desbloquear'));
+    return () => cancelAnimationFrame(r);
+  }, [aberto]);
+
   function liberar() {
     if (!acesso || !novos.length) return;
-    momento('desbloquear');
     marcarVistos(acesso.userId, acesso.novos);
     setAberto(true);
     setTimeout(() => setSumiu(true), 850);
@@ -70,14 +64,8 @@ export default function ObrigadaPage() {
 
   return (
     <main className="screen center liberado">
-      {aberto && (
-        <div className="explosao" aria-hidden>
-          <span className="clarao" />
-          {CONFETE.map((c, i) => (
-            <span key={i} className={`confete ${c.forma}`} style={{ ['--x' as string]: `${c.x}px`, ['--y' as string]: `${c.y}px`, ['--r' as string]: `${c.r}deg`, ['--d' as string]: `${c.atraso}ms`, background: c.cor }} />
-          ))}
-        </div>
-      )}
+      {/* Festa da Mewers no pico do som (--mv-pre = 300 ms): clarão, raios e faíscas metálicas. */}
+      {aberto && <Festa y="26%" />}
       {!sumiu && <div className={`cadeado${aberto ? ' aberto mv-cadeado' : ' chega'}`} aria-hidden>
         <span className="halo" />
         <svg viewBox="0 -14 64 86" width="120" height="161" style={{ overflow: "visible" }}>
@@ -130,8 +118,8 @@ export default function ObrigadaPage() {
               {acesso && (
                 <div className="colecao mv-entra" style={{ ['--i' as string]: 28 }}>
                   <span>Sua coleção</span>
-                  <div className="colecao-barra"><span style={{ width: `${Math.round((acesso.owned.size / ALL_PRODUCTS.length) * 100)}%` }} /></div>
-                  <strong>{acesso.owned.size} de {ALL_PRODUCTS.length}</strong>
+                  <Barra className="colecao-barra" pct={(acesso.owned.size / ALL_PRODUCTS.length) * 100} de={((acesso.owned.size - novos.length) / ALL_PRODUCTS.length) * 100} atraso={1100} />
+                  <strong><Conta de={acesso.owned.size - novos.length} para={acesso.owned.size} atraso={1100} ms={700} /> de {ALL_PRODUCTS.length}</strong>
                 </div>
               )}
               <Link className="btn big chama mv-entra" style={{ ['--i' as string]: 30 }} href={destaque.unlockedHref}>Começar agora</Link>

@@ -86,9 +86,11 @@ function carregar(arq: string) {
   if (!ctx || buffers[arq]) return;
   fetch(`/som/${arq}.mp3`).then(r => r.arrayBuffer()).then(a => ctx!.decodeAudioData(a, b => { buffers[arq] = b; })).catch(() => {});
 }
-function destravar() {
-  if (destravado || typeof window === 'undefined') return;
-  destravado = true;
+/* Cria o contexto e decodifica os sons antes do primeiro toque (o contexto nasce suspenso e só
+   destrava no gesto). Assim o som do primeiro toque, como "Liberar meu acesso", sai no mesmo
+   quadro da animação, sem esperar download. */
+function preparar() {
+  if (ctx || typeof window === 'undefined') return;
   try {
     const AC = window.AudioContext || (window as any).webkitAudioContext;
     ctx = new AC();
@@ -96,6 +98,12 @@ function destravar() {
     Object.values(PERFIS[casa]).forEach(v => Array.isArray(v) && v.forEach((p: Passo) => usados.add(p.arq)));
     usados.forEach(carregar);
   } catch {}
+}
+function destravar() {
+  if (destravado || typeof window === 'undefined') return;
+  destravado = true;
+  preparar();
+  try { if (ctx && ctx.state === 'suspended') ctx.resume(); } catch {}
 }
 function tocarArq(arq: string, vol: number, rate = 1) {
   try {
@@ -144,6 +152,8 @@ export function iniciarSom(c: Casa = 'cozinha'): () => void {
     if (!alvo || alvo.closest('[data-sem-som]')) return;
     momento('toque');
   };
+  const ric = (window as any).requestIdleCallback || ((f: () => void) => setTimeout(f, 300));
+  ric(preparar);
   addEventListener('pointerdown', onFirst, { once: true, capture: true });
   addEventListener('keydown', onFirst, { once: true, capture: true });
   document.addEventListener('click', onClick, true);

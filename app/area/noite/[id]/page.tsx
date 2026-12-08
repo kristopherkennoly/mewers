@@ -7,7 +7,10 @@ import Art from '@/components/Art';
 import { IconCheck, IconClock, IconPlay } from '@/components/Icons';
 import { createClient } from '@/lib/supabase';
 import { ALL_MODULES } from '@/lib/content';
-import { momento } from '@/lib/som';
+import { Comemora } from '@/components/Movimento';
+
+
+const TEM_AUDIO = false;
 
 export default function NightPage() {
   const params = useParams();
@@ -20,6 +23,8 @@ export default function NightPage() {
   const [energy, setEnergy] = useState(3);
   const [saved, setSaved] = useState('');
   const [userId, setUserId] = useState('');
+  const [outras, setOutras] = useState(0);
+  const [festa, setFesta] = useState(false);
 
   useEffect(() => {
     if (!mod) return;
@@ -29,6 +34,9 @@ export default function NightPage() {
       const { data: sess } = await supabase.auth.getSession();
       if (!sess.session) { window.location.href = '/login'; return; }
       setUserId(sess.session.user.id);
+      supabase.from('progress').select('night_id, completed').eq('user_id', sess.session.user.id).then(({ data: todas }) => {
+        setOutras(((todas as { night_id: number; completed: boolean }[]) || []).filter((r) => r.completed && r.night_id >= 1 && r.night_id !== id).length);
+      });
       const { data } = await supabase.from('progress').select('*').eq('user_id', sess.session.user.id).eq('night_id', id).single();
       if (data) {
         if (Array.isArray(data.checklist)) setChecks(mod.checklist.map((_, i) => Boolean(data.checklist[i])));
@@ -42,17 +50,17 @@ export default function NightPage() {
 
   if (!mod) return <main className="screen center"><div className="panel"><p>Noite não encontrada.</p><Link className="btn" href="/area">Voltar ao início</Link></div></main>;
 
+  // Concluir é otimista: check, som e placar no toque; o salvamento vem por trás.
   async function save(complete: boolean) {
+    if (complete) { setPulo(true); setFesta(true); }
     const supabase = createClient();
     const { error } = await supabase.from('progress').upsert({
       user_id: userId, night_id: id, completed: complete,
       checklist: checks, sleep_hours: hours ? Number(hours) : null,
       sleep_quality: quality, wake_energy: energy, updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id,night_id' });
-    setSaved(error ? 'Não consegui salvar: ' + error.message : complete ? 'Noite concluída. Bom descanso.' : 'Progresso salvo.');
-    if (complete) momento('concluir');
-    if (complete) setPulo(true);
-    if (complete) setTimeout(() => { window.location.href = '/area'; }, 900);
+    if (error) { setFesta(false); setSaved('Não consegui salvar: ' + error.message); return; }
+    setSaved(complete ? '' : 'Progresso salvo.');
   }
 
   const doneCount = checks.filter(Boolean).length;
@@ -75,6 +83,8 @@ export default function NightPage() {
           </div>
         </section>
 
+        {/* Áudio guiado: volta quando os arquivos forem gravados (TEM_AUDIO = true). */}
+        {TEM_AUDIO && (<>
         <section className="player">
           <button className="play" aria-label="Ouvir áudio" onClick={() => { const a = document.querySelector('audio'); a?.play().catch(() => {}); }}><IconPlay size={26} /></button>
           <div className="player-body">
@@ -88,6 +98,7 @@ export default function NightPage() {
           <summary>Roteiro do áudio</summary>
           <p className="muted small">{mod.audioScript}</p>
         </details>
+        </>)}
 
         <div className="row-head"><h2 className="h-sm">Guia da noite</h2><span className="muted small">{mod.guide.length} passos</span></div>
         <ol className="steps">{mod.guide.map((g, i) => <li key={i}>{g}</li>)}</ol>
@@ -126,6 +137,9 @@ export default function NightPage() {
         <button className={`btn${pulo ? ' mv-pula' : ''}`} data-sem-som onClick={() => save(true)}>Concluir esta noite <IconCheck size={18} /></button>
         <button className="btn-ghost" onClick={() => save(false)} style={{ marginTop: 10 }}>Salvar e continuar depois</button>
         {saved && <p className="toast" role="status">{saved}</p>}
+        {festa && (mod.id === 0
+          ? <Comemora tipo="concluir" feitas={1} total={1} titulo="Começo feito" sub="passo" onFim={() => { window.location.href = '/area'; }} />
+          : <Comemora tipo="concluir" feitas={outras + 1} total={7} titulo={`Noite ${mod.id} concluída`} sub="noites" onFim={() => { window.location.href = '/area'; }} />)}
       </main>
     </>
   );

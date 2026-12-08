@@ -80,3 +80,20 @@ function celebrarDesbloqueio(userId: string, owned: Set<string>): string[] {
   tocarCaixa();
   return novos;
 }
+
+/**
+ * Passa as compras feitas antes da conta (pending_purchases) para a conta logada.
+ * Roda no login, no cadastro e no retorno do link de acesso, ANTES de qualquer
+ * checagem de has_access: quem pagou primeiro e criou a conta depois nunca fica travado.
+ */
+export async function resgatarCompras(): Promise<string[]> {
+  const supabase = createClient();
+  const { data: sess } = await supabase.auth.getSession();
+  if (!sess.session) return [];
+  try {
+    const r = await fetch('/api/resgatar', { method: 'POST', headers: { Authorization: `Bearer ${sess.session.access_token}` } });
+    if (!r.ok) return [];
+    sessionStorage.setItem(`mewers-resgate-${sess.session.user.id}`, '1');
+    return ((await r.json()).redeemed as string[]) || [];
+  } catch { return []; }
+}

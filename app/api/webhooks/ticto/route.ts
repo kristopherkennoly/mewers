@@ -16,6 +16,9 @@ import { TICTO_OFFER_MAP } from '@/lib/content';
  *   OEEF04991 (Rotina 21 Dias, R$ 97)  -> user_products 'rotina-21-dias'
  *   OF4CBA146 (oferta antiga, ebook)   -> 'ritual-desliga' (desativar na Ticto)
  *
+ * Comprador sem conta: a compra fica em pending_purchases e ele recebe o
+ * e-mail de convite do Supabase (link para /entrar, que resgata e abre o app).
+ *
  * Só libera com venda paga (authorized). Reembolso/chargeback remove a
  * liberação; na assinatura, o acesso só sai no access_closed (fim do período pago).
  */
@@ -85,12 +88,21 @@ export async function POST(req: NextRequest) {
   // Comprador ainda sem conta: registra a compra pendente para liberar
   // quando a conta for criada (ver tabela pending_purchases no schema.sql).
   if (!user) {
+    let convite = 'nao enviado';
     if (approved) {
       for (const productId of productIds) {
         await admin.from('pending_purchases').insert({ email, product_id: productId, source: 'ticto_webhook', payload: body });
       }
+      // E-mail de acesso: convite do Supabase com link que entra direto (sem criar senha).
+      // A compra continua em pending_purchases e é resgatada na volta do link (/entrar).
+      const nome = typeof customer.name === 'string' ? customer.name : '';
+      const { error: invErr } = await admin.auth.admin.inviteUserByEmail(email, {
+        redirectTo: `${req.nextUrl.origin}/entrar`,
+        data: nome ? { full_name: nome } : undefined,
+      });
+      convite = invErr ? `erro: ${invErr.message}` : 'enviado';
     }
-    return NextResponse.json({ ok: true, pending: 'usuario ainda sem conta', productIds });
+    return NextResponse.json({ ok: true, pending: 'usuario ainda sem conta', convite, productIds });
   }
 
   const { data: profile } = await admin.from('profiles').select('has_access, access_source').eq('id', user.id).single();

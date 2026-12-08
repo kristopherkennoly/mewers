@@ -29,6 +29,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Aplica o tema antes de pintar a tela: escolha salva, senão o modo do aparelho. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="preconnect" href="https://checkout.ticto.app" />
+        {/* Acesso demo só no build local de conferência (sem Supabase real). Nunca liga em produção. */}
+        {process.env.NEXT_PUBLIC_DEMO === '1' && !process.env.NEXT_PUBLIC_SUPABASE_URL && <script src="/demo.js" />}
       </head>
       <body><SomInit />{children}</body>
     </html>

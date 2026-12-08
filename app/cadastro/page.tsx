@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import AuthShell from '@/components/AuthShell';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase';
+import { resgatarCompras } from '@/lib/acesso';
 
 export default function CadastroPage() {
   const [name, setName] = useState('');
@@ -15,21 +16,30 @@ export default function CadastroPage() {
     setMsg('Criando acesso…');
     if (!isSupabaseConfigured()) { setMsg('Supabase ainda não configurado — veja o README.'); return; }
     const expected = process.env.NEXT_PUBLIC_ACCESS_CODE || '';
-    // Se um código de acesso estiver configurado, ele é obrigatório.
-    // Se não estiver, o cadastro é criado pendente e o dono libera manualmente.
-    if (expected && code.trim() !== expected) { setMsg('Código de acesso inválido. Confira o código recebido após a compra.'); return; }
+    // Código é só um atalho de liberação manual. Sem código, a conta é criada e a
+    // compra feita na Ticto com o mesmo e-mail é resgatada (resgatarCompras).
+    if (expected && code.trim() && code.trim() !== expected) { setMsg('Código de acesso inválido. Confira o código recebido após a compra.'); return; }
     const supabase = createClient();
-    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
-    if (error) { setMsg('Não consegui criar: ' + error.message); return; }
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/entrar` } });
+    if (error) {
+      setMsg(/already|registered|exists/i.test(error.message)
+        ? 'Esse e-mail já tem acesso. Entre pela tela de login (dá para entrar sem senha, pelo link no e-mail).'
+        : 'Não consegui criar: ' + error.message);
+      return;
+    }
     if (data.user) {
       await supabase.from('profiles').upsert({ id: data.user.id, email, full_name: name, has_access: Boolean(expected && code.trim() === expected), access_source: expected ? 'codigo' : 'manual' });
     }
-    setMsg(expected
-      ? 'Acesso criado e liberado. Faça login.'
-      : 'Cadastro criado. Seu acesso será liberado após a confirmação da compra — aguarde o e-mail ou fale com o suporte.');
+    if (data.session) {
+      // Já logado: puxa a compra feita antes da conta e entra direto.
+      const novos = await resgatarCompras();
+      window.location.href = novos.length ? '/obrigada' : '/area';
+      return;
+    }
+    setMsg('Conta criada. Confirme pelo link que chegou no seu e-mail e o app abre com a sua compra.');
   }
   return (
-    <AuthShell title="Criar acesso" sub="O acesso é liberado após a compra de um programa da Mewers, como o Ritual Desliga (R$ 27). Já comprou? Use o código recebido.">
+    <AuthShell title="Criar acesso" sub="Já comprou? Use o mesmo e-mail da compra: o seu programa abre assim que a conta for criada.">
       <form onSubmit={submit}>
         <label className="field-label" htmlFor="nome">Nome</label>
         <input id="nome" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" />

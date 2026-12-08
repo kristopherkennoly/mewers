@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ALL_PRODUCTS, type EcosystemProduct } from '@/lib/content';
 import { carregarAcesso } from '@/lib/acesso';
+import { useCamada, CheckDesenha } from './Movimento';
 
 const HOST = 'checkout.ticto.app';
 const PRAZO_MS = 10000;
@@ -27,6 +28,7 @@ export default function CheckoutSheet() {
   const [carregou, setCarregou] = useState(false);
   const [demorou, setDemorou] = useState(false);
   const [liberado, setLiberado] = useState<EcosystemProduct | null>(null);
+  useCamada(Boolean(url || liberado));
   const produto = url ? produtoDaUrl(url) : undefined;
   const aberto = useRef(false);
 
@@ -97,6 +99,7 @@ export default function CheckoutSheet() {
       <div className="sheet-wrap checkout-wrap" onClick={() => location.reload()}>
         <div className="sheet mv-folha checkout-ok" role="dialog" aria-modal="true" aria-label="Liberado" onClick={(e) => e.stopPropagation()}>
           <span className="sheet-grip" />
+          <span className="checkout-ok-check mv-pop"><CheckDesenha size={30} atraso={120} /></span>
           <span className="kicker">Liberado</span>
           <h2 className="sheet-title mv-revela">{liberado.name} é seu.</h2>
           <a className="btn" href={liberado.unlockedHref}>Abrir agora</a>

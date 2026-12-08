@@ -9,6 +9,7 @@ import Art from '@/components/Art';
 import Selo from '@/components/Selo';
 import { IconCheck, IconChevron, IconClock } from '@/components/Icons';
 import { createClient } from '@/lib/supabase';
+import { Conta, Barra } from '@/components/Movimento';
 import { carregarAcesso } from '@/lib/acesso';
 import { lerProgresso } from '@/lib/progresso';
 import { PROGRAMS } from '@/lib/programas';
@@ -56,7 +57,19 @@ export default function AreaPage() {
     })();
   }, []);
 
-  if (loading) return <main className="screen center"><div className="loader" aria-label="Carregando" /></main>;
+  if (loading) {
+    return (
+      <>
+        <Nav />
+        <main className="screen esq" aria-busy="true" aria-label="Carregando">
+          <span className="mv-esqueleto esq-l1" />
+          <span className="mv-esqueleto esq-l2" />
+          <span className="mv-esqueleto esq-card" />
+          <span className="esq-tiles"><span className="mv-esqueleto esq-tile" /><span className="mv-esqueleto esq-tile" /></span>
+        </main>
+      </>
+    );
+  }
   if (gate) {
     return (
       <main className="screen center">
@@ -93,15 +106,15 @@ export default function AreaPage() {
     <>
       <Nav />
       <main className="screen">
-        <section className="hello">
+        <section className="hello mv-entra" style={{ ['--i' as string]: 0 }}>
           <span className="muted">{greeting()}{firstName ? `, ${firstName}` : ''}</span>
           <h1 className="h-xl">Seu próximo passo</h1>
         </section>
 
         {cards.length > 0 && (
           <>
-            <div className="row-head"><h2 className="h-sm">Seus programas</h2></div>
-            <div className="prog-cards">
+            <div className="row-head mv-entra" style={{ ['--i' as string]: 1 }}><h2 className="h-sm">Seus programas</h2></div>
+            <div className="prog-cards mv-entra" style={{ ['--i' as string]: 2 }}>
               {cards.map((c) => {
                 const p = ALL_PRODUCTS.find((x) => x.id === c.id)!;
                 return (
@@ -110,7 +123,7 @@ export default function AreaPage() {
                     <span className="list-body" style={{ flex: 1 }}>
                       <strong>{p.name}</strong>
                       <span>{c.next}</span>
-                      <span className="bar"><i style={{ width: `${Math.round((c.done / c.total) * 100)}%` }} /></span>
+                      <Barra pct={(c.done / c.total) * 100} atraso={350} />
                     </span>
                     <IconChevron size={18} />
                   </Link>
@@ -122,18 +135,18 @@ export default function AreaPage() {
 
         {ownsRitual && (
           <>
-            <section className="continue">
+            <section className="continue mv-entra" style={{ ['--i' as string]: 1 }}>
               <div className="continue-art"><Art kind="noite" night={next?.id ?? 7} /></div>
               <div className="continue-body">
                 <div className="ring" style={{ ['--p' as string]: pct }} aria-label={`${pct}% concluído`}>
-                  <span>{doneNights}/{total}</span>
+                  <span><Conta para={doneNights} atraso={300} ms={700} />/{total}</span>
                 </div>
                 {next ? (
                   <>
                     <span className="kicker">{PROGRAM.name} · {next.id === 0 ? 'Comece aqui' : `Noite ${next.id} de ${total}`}</span>
                     <h2 className="h-md">{next.title.replace(/^Noite \d+ — /, '')}</h2>
                     <p className="muted small">{next.subtitle} · {next.durationMin} min</p>
-                    <Link className="btn" href={`/area/noite/${next.id}`}>
+                    <Link className="btn mv-chama" href={`/area/noite/${next.id}`}>
                       {next.id === 0 ? 'Começar o ritual' : `Começar a Noite ${next.id}`} <IconChevron size={18} />
                     </Link>
                   </>
@@ -142,17 +155,17 @@ export default function AreaPage() {
                     <span className="kicker">{PROGRAM.name} · concluído</span>
                     <h2 className="h-md">Você completou as 7 noites.</h2>
                     <p className="muted small">Agora é consolidar o ritual por mais 21 dias.</p>
-                    <Link className="btn" href="/area/rotina-21">Continuar na Rotina 21 Dias <IconChevron size={18} /></Link>
+                    <Link className="btn mv-chama" href="/area/rotina-21">Continuar na Rotina 21 Dias <IconChevron size={18} /></Link>
                   </>
                 )}
               </div>
             </section>
 
-            <div className="row-head">
+            <div className="row-head mv-entra" style={{ ['--i' as string]: 3 }}>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}><h2 className="h-sm">{PROGRAM.name} · 7 noites</h2><Selo p={RITUAL_PRODUCT} /></span>
               <span className="muted small">{pct}% concluído</span>
             </div>
-            <div className="rail">
+            <div className="rail mv-entra" style={{ ['--i' as string]: 4 }}>
               {ALL_MODULES.map((m) => {
                 const isDone = done.includes(m.id);
                 const isNext = next?.id === m.id;

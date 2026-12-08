@@ -1,55 +1,120 @@
-/* Movimento dos apps low ticket · v2 (07/12/2026)
- * Mesma gramática em todos. Cada casa só troca as 4 variáveis do bloco [data-casa].
- * Colocar <html data-casa="lapis"> (ou no body). Ver ../HARMONIA.md.
+/* Movimento dos apps low ticket · v3 (07/12/2026)
+ * Mesma gramática em todos. Cada casa só troca as variáveis do bloco [data-casa].
+ * Colocar <html data-casa="lapis">. Ver ../ESTUDO-ANIMACAO.md (10 princípios, biblioteca, coreografia).
+ * Regra de ouro: só transform e opacity animam. Uma estrela (loop) por tela.
  */
 :root {
-  --mv-rapido: 140ms;   /* toque, troca de estado */
-  --mv-medio: 260ms;    /* entrada de tela, folha */
-  --mv-lento: 520ms;    /* desbloqueio, conquista */
+  --mv-rapido: 130ms;   /* toque */
+  --mv-medio: 260ms;    /* entrada de item, folha */
+  --mv-lento: 520ms;    /* revelação */
+  --mv-tela: 150ms;     /* troca de aba (crossfade) */
+  --mv-pre: 200ms;      /* antecipação: o pico do som cai aqui (casar com momento()) */
   --mv-mola: cubic-bezier(.34, 1.56, .64, 1);  /* passa um pouco e volta */
   --mv-suave: cubic-bezier(.22, 1, .36, 1);    /* desacelera sem quicar */
+  --mv-sai: cubic-bezier(.4, 0, 1, 1);         /* sair: rápido, sem atenção */
   --mv-curva: var(--mv-mola);
+  --mv-pop-curva: cubic-bezier(.2, 1.9, .4, 1);
   --mv-escala-toque: .96;
+  --mv-cor: #df2134;
+  --mv-cor-rgb: 223, 33, 52;
 }
 [data-casa="cozinha"] { --mv-curva: var(--mv-mola); --mv-escala-toque: .96; }
 [data-casa="lapis"]   { --mv-curva: cubic-bezier(.3, 1.8, .6, 1); --mv-escala-toque: .94; }
-[data-casa="mewers"]  { --mv-rapido: 110ms; --mv-medio: 200ms; --mv-curva: cubic-bezier(.2, 1.4, .5, 1); --mv-escala-toque: .95; }
+/* Mewers: firme e rápida, "game de rank". Mola rígida (quase não passa do ponto), 180–250 ms.
+   --mv-pre 300 ms = onde cai o impacto grave de mw-desbloquear.mp3. */
+[data-casa="mewers"]  { --mv-rapido: 120ms; --mv-medio: 220ms; --mv-lento: 420ms; --mv-pre: 300ms;
+  --mv-curva: cubic-bezier(.25, 1.25, .5, 1); --mv-pop-curva: cubic-bezier(.2, 1.6, .4, 1); --mv-escala-toque: .96; }
 [data-casa="maeempaz"]{ --mv-rapido: 180ms; --mv-medio: 360ms; --mv-lento: 720ms; --mv-curva: var(--mv-suave); --mv-escala-toque: .98; }
 [data-casa="liriuns"] { --mv-rapido: 180ms; --mv-medio: 380ms; --mv-lento: 800ms; --mv-curva: var(--mv-suave); --mv-escala-toque: .98; }
 
-/* 1 · TOQUE: o botão afunda e volta */
-button, a, [role="button"] { transition: transform var(--mv-rapido) var(--mv-curva), filter var(--mv-rapido); }
-button:active, a:active, [role="button"]:active { transform: scale(var(--mv-escala-toque)); }
+/* 1 · TOQUE (.mv-toque e todo botão/link): afunda e volta com mola, resposta < 100 ms */
+button, a, [role="button"], .mv-toque { transition: transform var(--mv-rapido) var(--mv-curva), filter var(--mv-rapido); -webkit-tap-highlight-color: transparent; }
+button:active, a:active, [role="button"]:active, .mv-toque:active { transform: scale(var(--mv-escala-toque)); transition-duration: 60ms; }
 
-/* 2 · ENTRADA: tela e listas sobem 8px e aparecem; itens em cascata (style="--i:0..n") */
+/* 2 · ENTRADA: sobe 10 px e aparece; cascata por --i (40 ms), no máximo ~6 itens */
 .mv-entra { animation: mv-entra var(--mv-medio) var(--mv-suave) both; animation-delay: calc(var(--i, 0) * 40ms); }
-@keyframes mv-entra { from { opacity: 0; transform: translateY(8px); } }
+@keyframes mv-entra { from { opacity: 0; transform: translateY(10px); } }
+/* troca de aba: crossfade curto, sem deslizar */
+.mv-tela { animation: mv-tela var(--mv-tela) ease-out both; }
+@keyframes mv-tela { from { opacity: 0; } }
 
-/* 3 · ABRIR: folha de baixo com mola */
+/* 3 · FOLHA: sobe com mola; a tela de trás encolhe para .98 (camada, efeito iOS) */
 .mv-folha { animation: mv-folha var(--mv-medio) var(--mv-curva) both; }
 @keyframes mv-folha { from { transform: translateY(100%); } }
+main.screen, .topbar { transition: transform 300ms var(--mv-suave), opacity 300ms; }
+html.mv-camada main.screen { transform: scale(.98); transform-origin: 50% var(--mv-camada-y, 50vh); opacity: .7; }
+html.mv-camada .topbar { opacity: .7; }
 
-/* 4 · CONCLUIR: check desenhado + pulo */
-.mv-check path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: mv-risca var(--mv-medio) var(--mv-suave) forwards; }
+/* 4 · NÚMERO e BARRA: o número rola (<Conta/>), a barra enche com ease-out e um brilho passa no fim */
+.mv-placar { font-variant-numeric: tabular-nums; display: inline-block; }
+.mv-placar.rolou { animation: mv-placar 260ms var(--mv-pop-curva); }
+@keyframes mv-placar { 40% { transform: scale(1.18); } }
+.mv-barra { position: relative; overflow: hidden; }
+.mv-barra > i { position: relative; overflow: hidden; display: block; height: 100%; transform-origin: 0 50%; animation: mv-enche 900ms var(--mv-suave) var(--d, 0ms) both; }
+@keyframes mv-enche { from { transform: scaleX(var(--de, 0)); } }
+.mv-barra > i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); opacity: 0; animation: mv-barra-brilho 700ms var(--mv-suave) calc(var(--d, 0ms) + 800ms) both; }
+@keyframes mv-barra-brilho { 0% { opacity: 1; transform: translateX(-100%); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(100%); } }
+
+/* 5 · CONCLUIR: o check se desenha, depois o círculo pula */
+.mv-check path, .mv-check polyline { stroke-dasharray: 30; stroke-dashoffset: 30; animation: mv-risca 300ms var(--mv-suave) var(--d, 60ms) forwards; }
 @keyframes mv-risca { to { stroke-dashoffset: 0; } }
 .mv-pula { animation: mv-pula var(--mv-medio) var(--mv-curva); }
 @keyframes mv-pula { 40% { transform: scale(1.12); } }
+.mv-pop { animation: mv-pop 420ms var(--mv-pop-curva) var(--d, 0ms) both; }
+@keyframes mv-pop { 0% { opacity: 0; transform: scale(.4); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 
-/* 5 · DESBLOQUEAR: cadeado treme, abre, capa sai do desfoque */
-.mv-cadeado { animation: mv-treme 300ms ease-in-out, mv-abre var(--mv-lento) var(--mv-curva) 300ms forwards; transform-origin: 50% 80%; }
-@keyframes mv-treme { 20%, 60% { transform: rotate(-8deg); } 40%, 80% { transform: rotate(8deg); } }
-@keyframes mv-abre { to { transform: translateY(-6px) rotate(-12deg); opacity: 0; } }
-.mv-revela { animation: mv-revela var(--mv-lento) var(--mv-suave) 350ms both; }
-@keyframes mv-revela { from { filter: blur(10px) saturate(.4); transform: scale(.97); } }
+/* 6 · ESTRELAS (só uma por tela): respira (item bloqueado) ou chama (o único CTA) */
+.mv-respira { position: relative; }
+.mv-respira::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--mv-cor-rgb), .55), rgba(var(--mv-cor-rgb), 0) 68%); animation: mv-respira 2.4s ease-in-out infinite; z-index: -1; pointer-events: none; }
+@keyframes mv-respira { 0%, 100% { transform: scale(.85); opacity: .45; } 50% { transform: scale(1.15); opacity: 1; } }
+.mv-chama { position: relative; overflow: hidden; isolation: isolate; }
+.mv-chama::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.42) 50%, transparent 70%); transform: translateX(-120%); animation: mv-varre 3s ease-in-out var(--chama-d, 400ms) infinite; pointer-events: none; }
+@keyframes mv-varre { 0% { transform: translateX(-120%); } 35%, 100% { transform: translateX(120%); } }
 
-/* 6 · CONQUISTA: brilho que passa por cima (sequência, nível, 100%) */
+/* 7 · DESBLOQUEAR: antecipação (treme em silêncio até --mv-pre), argola sobe, capa revela */
+.mv-treme { animation: mv-treme var(--mv-pre) ease-in-out; }
+.mv-cadeado { animation: mv-treme var(--mv-pre) ease-in-out, mv-abre var(--mv-lento) var(--mv-curva) var(--mv-pre) forwards; transform-origin: 50% 80%; }
+@keyframes mv-treme { 20%, 60% { transform: rotate(-7deg); } 40%, 80% { transform: rotate(7deg); } }
+@keyframes mv-abre { 30% { transform: translateY(-8px) scale(1.08); opacity: 1; } to { transform: translateY(-14px) scale(1.25); opacity: 0; } }
+.mv-revela { animation: mv-revela var(--mv-lento) var(--mv-curva) var(--d, 450ms) both; }
+@keyframes mv-revela { from { opacity: 0; transform: scale(.9) translateY(10px); } }
+
+/* 8 · FESTA (só desbloquear e conquista): clarão, raios, faíscas metálicas */
+.mv-festa { position: absolute; left: 50%; top: var(--festa-y, 30%); width: 0; height: 0; pointer-events: none; z-index: 5; }
+.mv-clarao { position: absolute; left: -170px; top: -170px; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95), rgba(var(--mv-cor-rgb), .5) 32%, rgba(var(--mv-cor-rgb), 0) 70%); opacity: 0; animation: mv-clarao 650ms ease-out var(--d, var(--mv-pre)) forwards; }
+@keyframes mv-clarao { 0% { opacity: 0; transform: scale(.2); } 20% { opacity: 1; } 100% { opacity: 0; transform: scale(1.7); } }
+.mv-raios { position: absolute; left: -220px; top: -220px; width: 440px; height: 440px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(var(--mv-cor-rgb), .35) 0 6deg, transparent 6deg 20deg); -webkit-mask: radial-gradient(circle, #000 18%, transparent 66%); mask: radial-gradient(circle, #000 18%, transparent 66%); opacity: 0; animation: mv-raios 1100ms var(--mv-suave) var(--d, var(--mv-pre)) forwards; }
+@keyframes mv-raios { 0% { opacity: 0; transform: scale(.3) rotate(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.2) rotate(40deg); } }
+/* faísca: risco de metal que sai do centro na direção --a, até --dist */
+.mv-faisca { position: absolute; left: -1.5px; top: 0; width: 3px; height: var(--h, 16px); border-radius: 3px; background: linear-gradient(180deg, #fff, #c9ced6 45%, #7d8594); opacity: 0; transform-origin: 50% 0; animation: mv-faisca 800ms cubic-bezier(.1, .8, .3, 1) calc(var(--d, var(--mv-pre)) + var(--dd, 0ms)) forwards; }
+.mv-faisca.ver { background: linear-gradient(180deg, #fff, #ff5a6b 40%, #df2134); }
+@keyframes mv-faisca { 0% { opacity: 1; transform: rotate(var(--a)) translateY(8px) scaleY(.4); } 60% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(var(--dist)) scaleY(1); } }
+/* tremor de tela leve (Mewers: só na conquista) */
+.mv-sacode { animation: mv-sacode 360ms ease-out var(--d, 0ms); }
+@keyframes mv-sacode { 15% { transform: translate(-4px, 2px); } 30% { transform: translate(4px, -2px); } 45% { transform: translate(-3px, -1px); } 60% { transform: translate(2px, 1px); } 80% { transform: translate(-1px, 0); } }
+/* glow vermelho do rank-up: halo que acende e apaga (opacity), sem animar sombra */
+.mv-glow { position: relative; isolation: isolate; }
+.mv-glow::before { content: ""; position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(circle, rgba(var(--mv-cor-rgb), .75), rgba(var(--mv-cor-rgb), 0) 65%); opacity: 0; z-index: -1; animation: mv-glow 1400ms ease-out var(--d, 0ms) forwards; pointer-events: none; }
+@keyframes mv-glow { 0% { opacity: 0; transform: scale(.5); } 25% { opacity: 1; transform: scale(1.1); } 100% { opacity: .35; transform: scale(1); } }
+
+/* 9 · CONQUISTA / REVELAÇÃO: brilho que passa por cima */
 .mv-brilho { position: relative; overflow: hidden; }
-.mv-brilho::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-100%); animation: mv-passa var(--mv-lento) var(--mv-suave) forwards; }
+.mv-brilho::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-100%); animation: mv-passa 700ms var(--mv-suave) var(--brilho-d, 0ms) forwards; pointer-events: none; }
 @keyframes mv-passa { to { transform: translateX(100%); } }
 
-/* Quem pediu menos movimento: só esmaece, sem pular nem deslizar. ?anim=1 força (demo no Mac do Kris). */
+/* 10 · ESQUELETO com brilho (no lugar de spinner sozinho) */
+.mv-esqueleto { position: relative; overflow: hidden; background: var(--fill2, rgba(255,255,255,.06)); border-radius: 14px; }
+.mv-esqueleto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent); transform: translateX(-100%); animation: mv-passa 1.2s ease-in-out infinite; }
+
+/* Quem pediu menos movimento: nada se desloca, a festa e os loops somem; só esmaece.
+   ?anim=1 força o movimento (demo no Mac do Kris, que tem "Reduzir movimento" ligado). */
 @media (prefers-reduced-motion: reduce) {
   html:not([data-anim="1"]) *, html:not([data-anim="1"]) *::before, html:not([data-anim="1"]) *::after {
-    animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important;
+    animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important;
   }
+  html:not([data-anim="1"]) .mv-festa, html:not([data-anim="1"]) .mv-raios, html:not([data-anim="1"]) .mv-faisca, html:not([data-anim="1"]) .mv-clarao { display: none !important; }
+  html:not([data-anim="1"]) .mv-respira::before, html:not([data-anim="1"]) .mv-chama::after, html:not([data-anim="1"]) .mv-esqueleto::after, html:not([data-anim="1"]) .mv-glow::before { animation: none !important; }
+  html:not([data-anim="1"]) .mv-chama::after { display: none; }
+  html:not([data-anim="1"]).mv-camada main.screen { transform: none; }
+  html:not([data-anim="1"]) .mv-sacode { animation: none !important; }
 }

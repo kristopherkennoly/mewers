@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Art from './Art';
 import Selo from './Selo';
@@ -7,6 +8,7 @@ import { IconLock, IconCheck, IconChevron } from './Icons';
 import { ALL_PRODUCTS, type EcosystemProduct } from '@/lib/content';
 import { LINES, type Line } from '@/lib/programas';
 import { momento } from '@/lib/som';
+import { useCamada } from './Movimento';
 
 /**
  * Vitrine (modelo HuskyApp): grade de capas, agrupada por linha.
@@ -16,7 +18,7 @@ import { momento } from '@/lib/som';
  * - Sem checkout ainda (`unavailable`): folha com aviso e botão desativado.
  * Nova oferta = novo item em ECOSYSTEM_PRODUCTS; a grade cresce sozinha.
  */
-function Tile({ p, owned, onOpen }: { p: EcosystemProduct; owned: boolean; onOpen: (p: EcosystemProduct) => void }) {
+function Tile({ p, owned, onOpen, rec = false }: { p: EcosystemProduct; owned: boolean; onOpen: (p: EcosystemProduct) => void; rec?: boolean }) {
   if (owned) {
     return (
       <Link href={p.unlockedHref} className="tile">
@@ -34,7 +36,7 @@ function Tile({ p, owned, onOpen }: { p: EcosystemProduct; owned: boolean; onOpe
       <span className="tile-img">
         <Art kind={p.art} />
         <span className="tile-chip">{p.label}</span>
-        <span className="tile-lock"><IconLock size={26} /></span>
+        <span className={`tile-lock${rec ? ' mv-respira' : ''}`}><IconLock size={26} /></span>
       </span>
       <span className="tile-cap">
         <strong>{p.name}</strong>
@@ -56,7 +58,11 @@ export default function UnlockGrid({ unlocked, grouped = false, only }: { unlock
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [open]);
 
+  useCamada(Boolean(open));
   const list = only ? ALL_PRODUCTS.filter((p) => p.line === only) : ALL_PRODUCTS;
+  // Uma estrela por tela: só o próximo item recomendado (o primeiro à venda que a pessoa não tem) respira.
+  const ordem = grouped ? LINES.flatMap((l) => list.filter((p) => p.line === l.id)) : list;
+  const rec = ordem.find((p) => !unlocked.has(p.id) && !p.unavailable)?.id;
 
   return (
     <>
@@ -65,17 +71,17 @@ export default function UnlockGrid({ unlocked, grouped = false, only }: { unlock
           <section key={l.id} className="line-group">
             <div className="row-head"><h2 className="h-sm">{l.name}</h2><span className="muted small">{l.note}</span></div>
             <div className="tiles">
-              {list.filter((p) => p.line === l.id).map((p) => <Tile key={p.id} p={p} owned={unlocked.has(p.id)} onOpen={setOpen} />)}
+              {list.filter((p) => p.line === l.id).map((p) => <Tile key={p.id} p={p} owned={unlocked.has(p.id)} onOpen={setOpen} rec={p.id === rec} />)}
             </div>
           </section>
         ))
       ) : (
         <div className="tiles">
-          {list.map((p) => <Tile key={p.id} p={p} owned={unlocked.has(p.id)} onOpen={setOpen} />)}
+          {list.map((p) => <Tile key={p.id} p={p} owned={unlocked.has(p.id)} onOpen={setOpen} rec={p.id === rec} />)}
         </div>
       )}
 
-      {open && (
+      {open && createPortal(
         <div className="sheet-wrap" onClick={() => setOpen(null)}>
           <div className="sheet mv-folha" role="dialog" aria-modal="true" aria-label={open.name} onClick={(e) => e.stopPropagation()}>
             <span className="sheet-grip" />
@@ -110,7 +116,8 @@ export default function UnlockGrid({ unlocked, grouped = false, only }: { unlock
             )}
             <button type="button" className="btn-text" onClick={() => setOpen(null)}>Agora não</button>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

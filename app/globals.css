@@ -140,8 +140,8 @@ input::placeholder{color:var(--placeholder)}
 
 /* Navegação inferior fixa */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:480px;margin:0 auto;background:var(--bar2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
-.tabbar-in{display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
-.tabbar a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:11.5px;font-weight:700;padding:6px 0;border-radius:14px;min-height:52px;justify-content:center}
+.tabbar-in{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:11px;font-weight:700;padding:6px 0;border-radius:14px;min-height:52px;justify-content:center}
 .tabbar a.on{color:var(--accent2)}
 .tabbar a.on svg{filter:drop-shadow(0 0 10px rgba(223,33,52,.55))}
 
@@ -424,7 +424,7 @@ html[data-theme="light"] .brand-mark,html[data-theme="light"] .auth-sky img{filt
 /* /obrigada: cadeado treme e abre no toque de "Liberar meu acesso" (kit v2: .mv-cadeado) */
 .liberado{gap:18px}
 .liberado .cadeado{color:var(--accent);display:flex;justify-content:center}
-.liberado .cadeado .argola{transform-box:view-box;transform-origin:46px 32px;transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
+.liberado .cadeado .argola{transform-box:view-box;transform-origin:46px 32px;transition:transform 260ms var(--mv-pop-curva) var(--mv-pre)}
 .liberado .cadeado.aberto .argola{transform:translateY(-9px) rotate(22deg)}
 .liberado .btn.big{width:100%;padding:18px;font-size:18px;margin-top:8px}
 .liberado .btn:disabled{opacity:.45}
@@ -451,11 +451,12 @@ html[data-theme="light"] .brand-mark,html[data-theme="light"] .auth-sky img{filt
 .liberado .cadeado{position:relative}
 .liberado .cadeado.chega{animation:cadeado-chega 620ms cubic-bezier(.2,1.5,.45,1) both}
 @keyframes cadeado-chega{0%{opacity:0;transform:translateY(24px) scale(.6)}100%{opacity:1;transform:none}}
-.liberado .halo{position:absolute;left:50%;top:58%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle,rgba(223,33,52,.55),rgba(223,33,52,0) 68%);animation:halo-respira 1.8s ease-in-out infinite;z-index:-1}
+.liberado .halo{position:absolute;left:50%;top:58%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle,rgba(223,33,52,.55),rgba(223,33,52,0) 68%);animation:halo-respira 2.4s ease-in-out infinite;z-index:-1}
+.liberado .cadeado.aberto .halo{animation:none;opacity:0;transition:opacity .2s}
 @keyframes halo-respira{0%,100%{transform:scale(.85);opacity:.55}50%{transform:scale(1.12);opacity:1}}
 .liberado .btn.chama{position:relative;overflow:hidden;animation:mv-entra var(--mv-medio) var(--mv-suave) both,chama 1.6s ease-in-out 1.1s infinite;animation-delay:calc(var(--i,0)*40ms),1.1s}
 .liberado .btn.chama::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:varre 1.6s ease-in-out 1.1s infinite}
-@keyframes chama{0%,100%{transform:scale(1);box-shadow:0 10px 30px rgba(223,33,52,.35)}50%{transform:scale(1.035);box-shadow:0 14px 44px rgba(223,33,52,.6)}}
+@keyframes chama{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 @keyframes varre{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
 .explosao{position:absolute;left:50%;top:30%;width:0;height:0;pointer-events:none;z-index:5}
 .explosao .clarao{position:absolute;left:-160px;top:-160px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(223,33,52,.45) 35%,rgba(223,33,52,0) 70%);animation:clarao 700ms ease-out forwards}
@@ -467,9 +468,9 @@ html[data-theme="light"] .brand-mark,html[data-theme="light"] .auth-sky img{filt
 @keyframes e-seu{0%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:none}}
 .ganhou{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:420px;text-align:center}
 .ganhou-capa{position:relative;width:100%;max-width:300px;aspect-ratio:1;margin:4px auto 0}
-.ganhou-capa .raios{position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg,rgba(223,33,52,.22) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 68%);mask:radial-gradient(circle,#000 30%,transparent 68%);animation:raios-gira 14s linear infinite;z-index:0}
-@keyframes raios-gira{to{transform:rotate(360deg)}}
-.ganhou-art{position:relative;z-index:1;width:100%;height:100%;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08),0 0 60px rgba(223,33,52,.35);animation:capa-flutua 3.2s ease-in-out 1.4s infinite}
+.ganhou-capa .raios{position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg,rgba(223,33,52,.22) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 68%);mask:radial-gradient(circle,#000 30%,transparent 68%);opacity:0;animation:raios-abre 1.6s var(--mv-suave) 450ms forwards;z-index:0}
+@keyframes raios-abre{0%{opacity:0;transform:scale(.6) rotate(0)}30%{opacity:1}100%{opacity:.55;transform:scale(1) rotate(30deg)}}
+.ganhou-art{position:relative;z-index:1;width:100%;height:100%;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08),0 0 60px rgba(223,33,52,.35)}
 .ganhou-art>.art-photo{object-fit:cover}
 @keyframes capa-flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .ganhou-chip{position:absolute;z-index:2;top:12px;right:12px;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;animation:e-seu 480ms cubic-bezier(.2,1.6,.45,1) 900ms both}
@@ -481,9 +482,66 @@ html[data-theme="light"] .brand-mark,html[data-theme="light"] .auth-sky img{filt
 .ganhou-check{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;animation:e-seu 420ms cubic-bezier(.2,1.6,.45,1) both}
 .colecao{display:flex;align-items:center;gap:10px;width:100%;font-size:13px;color:var(--ink2)}
 .colecao-barra{flex:1;height:8px;border-radius:99px;background:var(--s2,rgba(255,255,255,.08));overflow:hidden}
-.colecao-barra span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff5a6b,var(--accent));animation:barra-enche 900ms var(--mv-suave) 1.3s both}
-@keyframes barra-enche{from{width:0}}
+.colecao-barra{position:relative}
+.colecao-barra>i{border-radius:inherit;background:linear-gradient(90deg,#ff5a6b,var(--accent))}
 .colecao strong{color:#fff;white-space:nowrap}
 .ganhou .btn.big{width:100%;padding:18px;font-size:18px}
 .ganhou .btn.chama{position:relative;overflow:hidden;animation:mv-entra var(--mv-medio) var(--mv-suave) both,chama 1.6s ease-in-out 2s infinite;animation-delay:calc(var(--i,0)*40ms),2s}
-.ganhou .btn.chama::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:varre 1.6s ease-in-out 2s infinite}
+.ganhou .btn.chama::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:varre 1.6s ease-in-out 1.5s infinite}
+
+/* ===== Kit v3 de movimento aplicado à Mewers ===== */
+/* /area: esqueleto no lugar do spinner */
+.esq{display:flex;flex-direction:column;gap:12px;padding-top:14px}
+.esq-l1{height:14px;width:40%}.esq-l2{height:30px;width:72%}.esq-card{height:250px;border-radius:var(--r-lg)}.esq-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.esq-tile{aspect-ratio:3/4}
+/* ring do "continue": número em placar */
+.ring span{font-variant-numeric:tabular-nums}
+/* aba ativa: ícone dá um pop pequeno */
+.tabbar a.on svg{animation:mv-pop 300ms var(--mv-pop-curva)}
+/* item recomendado da loja: o cadeado respira (só ele) */
+.tile-lock.mv-respira{overflow:visible}
+/* checklist: a caixa pula ao marcar */
+.check.on .box{animation:mv-pula var(--mv-medio) var(--mv-curva)}
+/* capa do produto/etapa entra crescendo (continuidade com o card tocado) */
+.cover-art{animation:mv-capa 320ms var(--mv-suave) both;transform-origin:50% 30%}
+@keyframes mv-capa{from{opacity:0;transform:scale(.92)}}
+/* comemoração de concluir: cartão embaixo */
+.comemora-concluir{position:fixed;left:12px;right:12px;bottom:calc(var(--tab-h,64px) + 14px);z-index:70;max-width:456px;margin:0 auto;display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;background:var(--s2);border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.comemora-circ{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff}
+.comemora-circ>span{display:grid;place-items:center}
+.comemora-txt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.comemora-txt strong{font-size:15px}
+.comemora-txt>span:not(.bar){font-size:13px;color:var(--ink2)}
+.comemora-txt .bar{height:6px;border-radius:6px;background:var(--fill2);margin-top:6px}
+.comemora-txt .bar i,.comemora-barra i{background:var(--accent);border-radius:inherit}
+/* rank-up (conquista): tela escurece, medalha segura, impacto, placar */
+.comemora-rank{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,2,20,.96);animation:mv-tela 300ms ease-out both}
+.comemora-rank-in{position:relative;width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.comemora-rank .mv-festa{top:70px}
+.medalha{width:132px;height:132px;display:grid;place-items:center;margin-bottom:8px}
+.medalha-segura{animation:segura 960ms cubic-bezier(.5,0,.9,.6) both,medalha-pop 420ms var(--mv-pop-curva) 960ms both}
+@keyframes segura{0%{opacity:0;transform:scale(.3) rotate(0)}70%{opacity:.85;transform:scale(.6) rotate(-6deg)}78%{transform:scale(.6) rotate(-2deg)}86%{transform:scale(.6) rotate(-9deg)}94%{transform:scale(.6) rotate(-3deg)}100%{opacity:.9;transform:scale(.62) rotate(-8deg)}}
+@keyframes medalha-pop{from{transform:scale(.62) rotate(-8deg)}to{transform:none}}
+.medalha-face{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#ff5a6b,#df2134 55%,#8a0f1d);border:3px solid rgba(255,255,255,.85)}
+.comemora-placar{display:flex;align-items:baseline;gap:8px;margin:2px 0 0;color:var(--ink2)}
+.comemora-placar .mv-placar{font-size:44px;font-weight:900;color:#fff;line-height:1}
+.comemora-barra{width:100%;height:8px;border-radius:8px;background:var(--fill2,rgba(255,255,255,.1))}
+.comemora-btn{width:100%;margin-top:14px;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity 260ms var(--mv-suave),transform 260ms var(--mv-curva)}
+.comemora-btn.mostra{opacity:1;transform:none;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){html:not([data-anim="1"]) .comemora-btn{transition:none}}
+.checkout-ok-check{align-self:center;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--accent);color:#fff}
+/* troca de aba: a tela entra com crossfade de 150 ms */
+.tabbar~main.screen{animation:mv-tela var(--mv-tela) ease-out both}
+
+/* Menu de 5: ação principal no meio (Desbloquear) — redonda, maior, elevada, vermelho da casa */
+.tabbar a.tab-meio{position:relative;gap:5px;color:var(--ink);overflow:visible}
+.tab-meio-bola{display:grid;place-items:center;width:58px;height:58px;margin-top:-30px;border-radius:50%;color:var(--accent-ink);
+  background:radial-gradient(circle at 32% 28%,var(--accent2),var(--accent) 62%);
+  box-shadow:0 0 0 5px var(--bg),0 10px 24px rgba(223,33,52,.45),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform 160ms cubic-bezier(.3,1.6,.5,1),box-shadow 200ms ease}
+.tabbar a.tab-meio:active .tab-meio-bola{transform:scale(.9)}
+.tabbar a.tab-meio.on{color:var(--accent2)}
+.tabbar a.tab-meio.on .tab-meio-bola{box-shadow:0 0 0 5px var(--bg),0 0 0 7px rgba(255,90,105,.35),0 12px 28px rgba(223,33,52,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.tabbar a.tab-meio.on svg{filter:none;animation:none}
+.tab-meio-bola svg{animation:mv-meio-respira 3.2s ease-in-out infinite}
+@keyframes mv-meio-respira{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){html:not([data-anim="1"]) .tab-meio-bola svg{animation:none}}

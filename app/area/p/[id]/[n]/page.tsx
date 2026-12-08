@@ -7,9 +7,9 @@ import Art from '@/components/Art';
 import { IconCheck, IconChevron, IconClock } from '@/components/Icons';
 import { carregarAcesso } from '@/lib/acesso';
 import { lerProgresso, salvarEtapa } from '@/lib/progresso';
-import { momento } from '@/lib/som';
 import { getProgram } from '@/lib/programas';
 import { ALL_PRODUCTS } from '@/lib/content';
+import { Comemora } from '@/components/Movimento';
 
 /** Uma etapa de um programa: passos, dica, checklist e concluir. */
 export default function ModulePage() {
@@ -24,6 +24,8 @@ export default function ModulePage() {
   const [checks, setChecks] = useState<boolean[]>([]);
   const [msg, setMsg] = useState('');
   const [pulo, setPulo] = useState(false);
+  const [festa, setFesta] = useState<null | { feitas: number }>(null);
+  const [outras, setOutras] = useState(0);
 
   useEffect(() => {
     if (!mod) return;
@@ -36,6 +38,7 @@ export default function ModulePage() {
       setAllowed(ok);
       if (!ok) return;
       const st = await lerProgresso(a.userId, id);
+      setOutras(prog!.modules.filter((_, i) => i !== n && st[i]?.completed).length);
       if (st[n]) setChecks(mod.checklist.map((_, i) => Boolean(st[n].checklist[i])));
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -55,14 +58,18 @@ export default function ModulePage() {
     );
   }
 
+  // Concluir é otimista: o check, o som e o número aparecem no toque; o salvamento vem por trás.
   async function save(complete: boolean) {
+    const fim = n + 1 >= prog!.modules.length;
+    if (complete) {
+      setPulo(true);
+      setFesta({ feitas: outras + 1 });
+    }
     const where = await salvarEtapa(userId, id, n, { completed: complete, checklist: checks });
     const extra = where === 'aparelho' ? ' (guardado neste aparelho)' : '';
-    setMsg(complete ? `Etapa concluída${extra}.` : `Progresso salvo${extra}.`);
-    if (complete) momento(n + 1 >= prog!.modules.length ? 'conquista' : 'concluir');
-    if (complete) setPulo(true);
-    if (complete) setTimeout(() => { window.location.href = n + 1 < prog!.modules.length ? `/area/p/${id}/${n + 1}` : `/area/p/${id}`; }, 900);
+    if (!complete) setMsg(`Progresso salvo${extra}.`);
   }
+  const proxima = () => { window.location.href = n + 1 < prog!.modules.length ? `/area/p/${id}/${n + 1}` : `/area/p/${id}`; };
 
   const doneCount = checks.filter(Boolean).length;
   const last = n + 1 >= prog.modules.length;
@@ -103,6 +110,9 @@ export default function ModulePage() {
         <button className={`btn${pulo ? (last ? ' mv-pula mv-brilho' : ' mv-pula') : ''}`} data-sem-som onClick={() => save(true)}>{last ? 'Concluir o programa' : 'Concluir e ir para a próxima'} <IconChevron size={18} /></button>
         <button className="btn-ghost" onClick={() => save(false)} style={{ marginTop: 10 }}>Salvar e continuar depois</button>
         {msg && <p className="toast" role="status">{msg}</p>}
+        {festa && (last
+          ? <Comemora tipo="conquista" feitas={prog.modules.length} total={prog.modules.length} titulo={`${prog.name} completo`} acao={{ texto: 'Ver meu programa', href: `/area/p/${id}` }} />
+          : <Comemora tipo="concluir" feitas={festa.feitas} total={prog.modules.length} titulo={`${mod.tag} concluída`} onFim={proxima} />)}
       </main>
     </>
   );
